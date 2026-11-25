@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homework 8: Modes of Convergence, Conditional Probability & Bayesian Inference</title>
+    <link rel="stylesheet" href="../style.css">
+    <!-- KaTeX for formula rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+    <style>
+        main { max-width: 1140px; margin: 2rem auto; padding: 0 1.5rem; }
+        p, li { text-align: left !important; line-height: 1.6; word-break: normal; overflow-wrap: break-word; }
+        .layout-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1.5rem; margin-top: 1rem; }
+        .layout-grid > * { min-width: 0; box-sizing: border-box; }
+        .panel { background: #ffffff; padding: 1.5rem; border-radius: 6px; border: 1px solid #e1e8ed; box-shadow: 0 2px 5px rgba(0,0,0,0.05); box-sizing: border-box; overflow-x: clip; margin-bottom: 2rem; }
+        .panel h2 { margin-top: 0; }
+        .part-banner { background: #2c3e50; color: #ffffff; padding: 1.2rem 1.5rem; border-radius: 6px; margin: 2.5rem 0 1.5rem 0; }
+        .part-banner h2 { color: #ffffff; border: none; margin: 0; padding: 0; }
+        .part-banner p { color: #d6dde3; margin: 0.4rem 0 0 0; }
+        .control-group { margin-bottom: 1rem; }
+        .control-group label { display: block; font-weight: bold; margin-bottom: 0.3rem; color: #2c3e50; font-size: 0.93rem; }
+        .control-group input[type="number"], .control-group input[type="text"], .control-group select { width: 100%; padding: 0.55rem; border: 1px solid #bdc3c7; border-radius: 4px; box-sizing: border-box; font-size: 0.93rem; background: #ffffff; }
+        .control-group input[type="range"] { width: 100%; }
+        .control-group small { color: #7f8c8d; font-size: 0.8rem; }
+        .val-tag { font-family: monospace; color: #c0392b; font-weight: bold; }
+        .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 0 1.2rem; }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.4rem 0 0.8rem 0; }
+        .btn-primary { background: #3498db; color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 4px; cursor: pointer; font-weight: bold; transition: background 0.2s; font-size: 0.9rem; }
+        .btn-primary:hover { background: #2980b9; }
+        .btn-primary:disabled { background: #95a5a6; cursor: wait; }
+        .btn-secondary { background: #ecf0f1; color: #2c3e50; border: 1px solid #bdc3c7; padding: 0.5rem 0.9rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+        .btn-secondary:hover { background: #d5dbdb; }
+        .btn-success { background: #27ae60; color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.9rem; }
+        .btn-success:hover { background: #219653; }
+
+        .stat-callout { background: #e8f8f5; border-left: 5px solid #27ae60; padding: 1.2rem; border-radius: 4px; margin: 1.2rem 0; box-sizing: border-box; overflow-x: auto; }
+        .info-callout { background: #ebf5fb; border-left: 5px solid #3498db; padding: 1.2rem; border-radius: 4px; margin: 1.2rem 0; box-sizing: border-box; overflow-x: auto; }
+        .alert-callout { background: #fdf2e9; border-left: 5px solid #e67e22; padding: 1.2rem; border-radius: 4px; margin: 1.2rem 0; box-sizing: border-box; overflow-x: auto; }
+        .danger-callout { background: #fdedec; border-left: 5px solid #e74c3c; padding: 1.2rem; border-radius: 4px; margin: 1.2rem 0; box-sizing: border-box; overflow-x: auto; }
+        .stat-callout h4, .info-callout h4, .alert-callout h4, .danger-callout h4 { margin-top: 0; }
+        .theorem { background: #fbfcfc; border: 1px solid #d5dbdb; border-left: 4px solid #8e44ad; padding: 1rem 1.2rem; border-radius: 4px; margin: 1rem 0; overflow-x: auto; box-sizing: border-box; }
+        .theorem .th-title { font-weight: bold; color: #8e44ad; display: block; margin-bottom: 0.3rem; }
+        .proof { background: #fdfefe; border: 1px dashed #bdc3c7; padding: 0.9rem 1.1rem; border-radius: 4px; margin: 0.8rem 0; font-size: 0.95rem; overflow-x: auto; box-sizing: border-box; }
+        .proof .pf-title { font-style: italic; font-weight: bold; color: #2c3e50; }
+        details.proof summary { cursor: pointer; font-weight: bold; color: #2c3e50; }
+
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); gap: 0.9rem; margin-top: 1rem; }
+        .metric-card { background: #f8f9fa; padding: 0.85rem; border-radius: 4px; border: 1px solid #e1e8ed; text-align: center; min-width: 0; box-sizing: border-box; }
+        .metric-label { font-size: 0.75rem; color: #7f8c8d; text-transform: uppercase; font-weight: bold; letter-spacing: 0.02em; }
+        .metric-val { font-size: 1.15rem; font-weight: bold; color: #2c3e50; margin-top: 0.3rem; font-family: monospace; overflow-wrap: anywhere; }
+        .metric-card small { color: #7f8c8d; font-size: 0.78rem; }
+
+        .verdict-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 0.7rem; margin-top: 1rem; }
+        .verdict { border-radius: 4px; padding: 0.7rem; text-align: center; font-weight: bold; font-size: 0.9rem; border: 1px solid; }
+        .verdict .v-mode { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 0.25rem; }
+        .verdict.yes { background: #e9f7ef; color: #1e8449; border-color: #a9dfbf; }
+        .verdict.no { background: #fdedec; color: #b03a2e; border-color: #f5b7b1; }
+
+        canvas.plot { background: #ffffff; border: 1px solid #d5dbdb; border-radius: 4px; width: 100%; max-width: 100%; height: auto; display: block; margin: 0.6rem auto; box-sizing: border-box; }
+        .plot-title { text-align: center; color: #2c3e50; margin: 0.6rem 0 0.2rem 0; font-size: 0.98rem; }
+        .plot-caption { text-align: center !important; font-size: 0.83rem; color: #7f8c8d; margin: 0 0 0.3rem 0; }
+
+        .table-scroll-container { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1rem 0; box-sizing: border-box; }
+        .data-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 0.88rem; }
+        .data-table th, .data-table td { border: 1px solid #dce4ec; padding: 0.5rem 0.6rem; text-align: center; vertical-align: middle; }
+        .data-table th { background: #f1f4f6; color: #2c3e50; font-weight: bold; white-space: nowrap; }
+        .data-table td.num { font-family: monospace; }
+        .data-table tr.highlight td { background: #fef9e7; }
+
+        .code-box { background: #2c3e50; color: #ecf0f1; padding: 1.2rem; border-radius: 4px; font-family: 'Consolas', 'Courier New', Courier, monospace; font-size: 0.86rem; line-height: 1.5; overflow-x: auto; white-space: pre; box-sizing: border-box; }
+        .code-box .c { color: #95a5a6; }
+        .code-box .k { color: #e74c3c; }
+        .code-box .f { color: #5dade2; }
+
+        .diagram-wrap { width: 100%; overflow-x: auto; margin: 1rem 0; }
+        .diagram-wrap svg { width: 100%; min-width: 560px; height: auto; display: block; }
+        .toc { columns: 2 280px; column-gap: 2rem; font-size: 0.93rem; }
+        .toc a { color: #2980b9; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .interp { font-size: 0.93rem; }
+        .muted { color: #7f8c8d; }
+
+        .katex-display { overflow-x: auto !important; overflow-y: hidden !important; padding: 0.6rem 0.2rem !important; margin: 0.8rem 0 !important; max-width: 100% !important; -webkit-overflow-scrolling: touch; }
+        .katex { max-width: 100%; white-space: normal; }
+        /* Contain KaTeX's absolutely positioned (visually hidden) MathML inside scroll containers */
+        .panel, .table-scroll-container, .katex-display, .theorem, .proof, .stat-callout, .info-callout, .alert-callout, .danger-callout { position: relative; }
+        html, body { overflow-x: hidden; }
+        @media (max-width: 600px) {
+            main { padding: 0 0.6rem; }
+            .panel { padding: 1rem 0.75rem; }
+            .part-banner { padding: 1rem; }
+            .theorem, .proof, .stat-callout, .info-callout, .alert-callout, .danger-callout { padding: 0.8rem; }
+            header { padding: 2rem 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Homework 8: Modes of Convergence &amp; Bayesian Inference</h1>
+        <p>Almost Sure, In-Probability, Mean-Square and Distributional Convergence in the LLN and CLT, the Origin of the $\sqrt{n}$ Rate, Conditional Probability and Bayes' Theorem</p>
+        <p style="margin-top: 0.5rem; font-size: 1rem; color: #ecf0f1;"><strong>Student:</strong> Dario Pietrosanto (2055042) &nbsp;|&nbsp; Master's Degree Course in Applied Statistics &amp; Cybersecurity</p>
+    </header>
+
+    <main>
+        <a href="../index.html" style="display:inline-block; margin-bottom: 1.5rem; color: #3498db; text-decoration: none; font-weight: bold;">&larr; Back to Dashboard</a>
+
+        <!-- EXECUTIVE SUMMARY -->
+        <section class="panel" style="background:#fcfcfc; border-left: 4px solid #3498db;">
+            <h2 style="border:none; padding:0;">Executive Summary &amp; Research Directives</h2>
+            <p>
+                Every statistical procedure rests on two pillars. The first is <strong>asymptotic theory</strong>: statements about what happens to estimators, test statistics and empirical frequencies as the sample size $n$ grows. Such statements are only meaningful once we specify <em>in which sense</em> a sequence of random variables converges, because random variables are functions $X_n : \Omega \to \mathbb{R}$, and "convergence" of functions admits several non-equivalent definitions. The second pillar is <strong>conditional reasoning</strong>: the rule that turns information into revised probabilities, formalized by conditional probability and Bayes' Theorem, which in Bayesian statistics becomes a complete inferential paradigm.
+            </p>
+            <p>This homework addresses both assignments with formal definitions, proofs, counterexamples and seven interactive laboratories implemented in pure JavaScript:</p>
+            <ol>
+                <li><strong>Modes of convergence.</strong> Rigorous definitions of almost sure, in-probability, mean-square ($L^2$) and distributional convergence; the complete hierarchy of implications with proofs and partial converses; an interactive counterexample laboratory showing that no missing implication holds.</li>
+                <li><strong>Role in the LLN and the CLT.</strong> Weak LLN (in probability, via $L^2$ and Chebyshev), strong LLN (almost surely, via Borel&ndash;Cantelli), mean-square consistency, and the CLT as a statement purely in distribution, including a proof that it can never be upgraded to convergence in probability. Further results: Slutsky, Delta method, Glivenko&ndash;Cantelli, MLE asymptotics, Berry&ndash;Esseen and the Law of the Iterated Logarithm.</li>
+                <li><strong>The origin of $\sqrt{n}$.</strong> Additivity of variance for uncorrelated summands, the role of independence, the characteristic-function argument showing that $\sqrt{n}$ is the <em>only</em> scaling with a non-degenerate limit, standard errors and sample-size planning, and what breaks under dependence or heavy tails.</li>
+                <li><strong>Conditional probability and Bayes' Theorem.</strong> Conditional probability as a new probability measure, total probability, the likelihood function, Bayes' Theorem in event, odds and density form, sequential updating and coherence.</li>
+                <li><strong>Prior, likelihood and posterior.</strong> Four laboratories: base-rate effects in diagnostic and intrusion detection, Beta&ndash;Binomial updating with prior-sensitivity analysis, Normal&ndash;Normal shrinkage with prior&ndash;data conflict diagnostics, and the Jeffreys&ndash;Lindley paradox comparing $p$-values with Bayes factors. The two parts are joined by the Bernstein&ndash;von Mises theorem, where the $\sqrt{n}$ rate reappears in the posterior.</li>
+            </ol>
+            <h4 style="color:#2c3e50; margin-bottom:0.3rem;">Contents</h4>
+            <ul class="toc">
+                <li><a href="#s1">1. The Four Modes of Convergence</a></li>
+                <li><a href="#s2">2. Hierarchy of Implications</a></li>
+                <li><a href="#s3">3. Counterexample Laboratory</a></li>
+                <li><a href="#s4">4. Law of Large Numbers</a></li>
+                <li><a href="#s5">5. Central Limit Theorem</a></li>
+                <li><a href="#s6">6. Asymptotic Results in Statistics</a></li>
+                <li><a href="#s7">7. Why $\sqrt{n}$?</a></li>
+                <li><a href="#s8">8. Conditional Probability</a></li>
+                <li><a href="#s9">9. Bayes' Theorem</a></li>
+                <li><a href="#s10">10. Prior, Likelihood, Posterior</a></li>
+                <li><a href="#s11">11. Lab A: Base Rates</a></li>
+                <li><a href="#s12">12. Lab B: Beta&ndash;Binomial</a></li>
+                <li><a href="#s13">13. Lab C: Normal&ndash;Normal</a></li>
+                <li><a href="#s14">14. Lab D: Lindley's Paradox</a></li>
+                <li><a href="#s15">15. Priors and Likelihoods in Practice</a></li>
+                <li><a href="#s16">16. Bayesian vs. Frequentist</a></li>
+                <li><a href="#s17">17. Implementation</a></li>
+                <li><a href="#refs">References</a></li>
+            </ul>
+        </section>
+
+        <!-- ===================================================== -->
+        <div class="part-banner">
+            <h2>Part I &mdash; Modes of Convergence in Probability Theory</h2>
+            <p>What it means for a sequence of random variables to converge, and which kind of convergence each limit theorem delivers.</p>
+        </div>
+
+        <!-- 1. DEFINITIONS -->
+        <section class="panel" id="s1">
+            <h2>1. The Measure-Theoretic Setting and the Four Modes of Convergence</h2>
+            <p>
+                Let $(\Omega, \mathcal{F}, \mathbb{P})$ be a probability space and let $X, X_1, X_2, \dots$ be real random variables, i.e. measurable functions $\Omega \to \mathbb{R}$. For a deterministic sequence of numbers there is a single notion of convergence. For a sequence of <em>functions</em> defined on $\Omega$ and weighted by $\mathbb{P}$ there are several, depending on whether we ask for convergence at (almost) every point $\omega$, for the measure of the set where $X_n$ and $X$ are far apart to vanish, for an average distance to vanish, or only for the <em>laws</em> of $X_n$ to approach the law of $X$.
+            </p>
+
+            <div class="theorem">
+                <span class="th-title">Definition 1.1 &mdash; Almost sure convergence ($X_n \xrightarrow{a.s.} X$)</span>
+                $$\mathbb{P}\Big(\big\{\omega \in \Omega : \lim_{n\to\infty} X_n(\omega) = X(\omega)\big\}\Big) = 1.$$
+                Equivalently, for every $\varepsilon &gt; 0$,
+                $$\lim_{n\to\infty} \mathbb{P}\Big(\sup_{k \ge n} |X_k - X| &gt; \varepsilon\Big) = 0 \quad\Longleftrightarrow\quad \mathbb{P}\big(|X_n - X| &gt; \varepsilon \ \text{ infinitely often}\big) = 0 .$$
+                It is pointwise convergence outside a null set: for almost every outcome $\omega$, the realized <em>trajectory</em> $n \mapsto X_n(\omega)$ converges to $X(\omega)$ as a sequence of real numbers.
+            </div>
+
+            <div class="theorem">
+                <span class="th-title">Definition 1.2 &mdash; Convergence in probability ($X_n \xrightarrow{\mathbb{P}} X$)</span>
+                $$\forall\, \varepsilon &gt; 0: \qquad \lim_{n\to\infty} \mathbb{P}\big(|X_n - X| &gt; \varepsilon\big) = 0 .$$
+                At each fixed large $n$, the probability of a deviation larger than $\varepsilon$ is small, but the definition says nothing about whether a given trajectory keeps producing rare large deviations forever. It is metrizable by the Ky Fan metric $d_{KF}(X,Y) = \inf\{\varepsilon &gt; 0 : \mathbb{P}(|X-Y| &gt; \varepsilon) \le \varepsilon\}$ or by $\mathbb{E}[\min(|X-Y|, 1)]$.
+            </div>
+
+            <div class="theorem">
+                <span class="th-title">Definition 1.3 &mdash; Convergence in mean square / in $L^2$ ($X_n \xrightarrow{L^2} X$)</span>
+                Assume $\mathbb{E}[X_n^2] &lt; \infty$ and $\mathbb{E}[X^2] &lt; \infty$. Then
+                $$\lim_{n\to\infty} \mathbb{E}\big[(X_n - X)^2\big] = 0 .$$
+                More generally, $X_n \xrightarrow{L^r} X$ ($r \ge 1$) means $\mathbb{E}|X_n - X|^r \to 0$. The quantity $\|X_n - X\|_2 = \sqrt{\mathbb{E}[(X_n-X)^2]}$ is a genuine norm distance in the Hilbert space $L^2(\Omega, \mathcal{F}, \mathbb{P})$, with inner product $\langle X, Y\rangle = \mathbb{E}[XY]$. When $X = \theta$ is a constant and $X_n = \hat\theta_n$ an estimator, $\mathbb{E}[(\hat\theta_n - \theta)^2]$ is exactly the <strong>mean squared error</strong>, which decomposes as
+                $$\operatorname{MSE}(\hat\theta_n) = \operatorname{Var}(\hat\theta_n) + \operatorname{Bias}(\hat\theta_n)^2 .$$
+            </div>
+
+            <div class="theorem">
+                <span class="th-title">Definition 1.4 &mdash; Convergence in distribution / in law / weak convergence ($X_n \xrightarrow{d} X$)</span>
+                Let $F_n(x) = \mathbb{P}(X_n \le x)$ and $F(x) = \mathbb{P}(X \le x)$. Then
+                $$\lim_{n\to\infty} F_n(x) = F(x) \qquad \text{at every point } x \text{ where } F \text{ is continuous.}$$
+                Equivalent characterizations: (i) <em>Portmanteau</em>: $\mathbb{E}[f(X_n)] \to \mathbb{E}[f(X)]$ for every bounded continuous $f$; (ii) <em>L&eacute;vy's continuity theorem</em>: $\varphi_{X_n}(t) = \mathbb{E}[e^{itX_n}] \to \varphi_X(t)$ for every $t \in \mathbb{R}$. This is a statement about <em>probability laws</em>, not about random variables: $X_n$ and $X$ need not even be defined on the same probability space. It is metrized by the L&eacute;vy metric.
+            </div>
+
+            <p>The restriction to continuity points is essential. Take $X_n \equiv 1/n$ (deterministic). Clearly $X_n \to 0$ in every sense, yet $F_n(0) = 0$ for all $n$ while $F(0) = 1$ for the limit $X \equiv 0$. The definition ignores $x = 0$ precisely because it is a jump of $F$.</p>
+
+            <div class="table-scroll-container">
+                <table class="comparison-table" style="min-width:820px;">
+                    <thead>
+                        <tr>
+                            <th>Mode</th>
+                            <th>What is controlled</th>
+                            <th>Same probability space?</th>
+                            <th>Typical proof tool</th>
+                            <th>Statistical reading</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Almost sure</strong></td>
+                            <td>Each individual trajectory $X_n(\omega)$, for all $\omega$ outside a null set</td>
+                            <td>Yes (joint law of the whole sequence matters)</td>
+                            <td>Borel&ndash;Cantelli lemmas, martingale convergence, Kolmogorov's maximal inequality</td>
+                            <td><strong>Strong consistency</strong>: the estimate computed on <em>the</em> data stream you observe eventually settles at the truth</td>
+                        </tr>
+                        <tr>
+                            <td><strong>In probability</strong></td>
+                            <td>The measure of the bad set $\{|X_n - X| &gt; \varepsilon\}$ at each fixed $n$</td>
+                            <td>Yes (joint law of each pair $(X_n, X)$)</td>
+                            <td>Markov and Chebyshev inequalities, concentration (Hoeffding, Bernstein)</td>
+                            <td><strong>Weak consistency</strong>: with large samples, a large error is improbable</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mean square ($L^2$)</strong></td>
+                            <td>The average squared distance $\mathbb{E}[(X_n-X)^2]$</td>
+                            <td>Yes</td>
+                            <td>Variance algebra, orthogonality, Hilbert-space projection</td>
+                            <td><strong>MSE consistency</strong>: $\operatorname{MSE} \to 0$, i.e. bias and variance both vanish</td>
+                        </tr>
+                        <tr>
+                            <td><strong>In distribution</strong></td>
+                            <td>Only the marginal laws $F_n \to F$</td>
+                            <td>No</td>
+                            <td>Characteristic functions, L&eacute;vy continuity, Portmanteau, Stein's method</td>
+                            <td><strong>Asymptotic distributions</strong> of pivots and test statistics, used to build confidence intervals and $p$-values</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 2. HIERARCHY -->
+        <section class="panel" id="s2">
+            <h2>2. The Hierarchy of Implications</h2>
+            <p>The four modes are ordered by strength. Solid arrows are implications that always hold; dashed arrows are <em>partial converses</em>, valid only under the stated extra condition. Every arrow that is missing fails in general, as demonstrated by the counterexamples of Section 3.</p>
+
+            <div class="diagram-wrap">
+                <svg viewBox="0 0 820 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hierarchy of convergence modes">
+                    <defs>
+                        <marker id="arS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c3e50"/></marker>
+                        <marker id="arD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d35400"/></marker>
+                    </defs>
+                    <g font-family="Segoe UI, Tahoma, sans-serif">
+                        <!-- nodes -->
+                        <rect x="40" y="30" width="200" height="60" rx="8" fill="#eaf2f8" stroke="#2980b9" stroke-width="2"/>
+                        <text x="140" y="56" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f618d">Almost sure</text>
+                        <text x="140" y="76" text-anchor="middle" font-size="12" fill="#1f618d">trajectory-wise</text>
+
+                        <rect x="580" y="30" width="200" height="60" rx="8" fill="#e8f8f5" stroke="#16a085" stroke-width="2"/>
+                        <text x="680" y="56" text-anchor="middle" font-size="16" font-weight="bold" fill="#117864">Mean square (L²)</text>
+                        <text x="680" y="76" text-anchor="middle" font-size="12" fill="#117864">E[(Xₙ − X)²] → 0</text>
+
+                        <rect x="580" y="190" width="200" height="60" rx="8" fill="#e8f8f5" stroke="#16a085" stroke-width="2"/>
+                        <text x="680" y="216" text-anchor="middle" font-size="16" font-weight="bold" fill="#117864">Mean (L¹)</text>
+                        <text x="680" y="236" text-anchor="middle" font-size="12" fill="#117864">E|Xₙ − X| → 0</text>
+
+                        <rect x="310" y="190" width="200" height="60" rx="8" fill="#f4ecf7" stroke="#8e44ad" stroke-width="2"/>
+                        <text x="410" y="216" text-anchor="middle" font-size="16" font-weight="bold" fill="#6c3483">In probability</text>
+                        <text x="410" y="236" text-anchor="middle" font-size="12" fill="#6c3483">P(|Xₙ − X| &gt; ε) → 0</text>
+
+                        <rect x="310" y="360" width="200" height="60" rx="8" fill="#fef5e7" stroke="#d68910" stroke-width="2"/>
+                        <text x="410" y="386" text-anchor="middle" font-size="16" font-weight="bold" fill="#9c640c">In distribution</text>
+                        <text x="410" y="406" text-anchor="middle" font-size="12" fill="#9c640c">Fₙ(x) → F(x)</text>
+
+                        <!-- solid implications -->
+                        <line x1="215" y1="90" x2="345" y2="186" stroke="#2c3e50" stroke-width="2.2" marker-end="url(#arS)"/>
+                        <text x="300" y="128" font-size="12" fill="#2c3e50">always</text>
+
+                        <line x1="680" y1="90" x2="680" y2="186" stroke="#2c3e50" stroke-width="2.2" marker-end="url(#arS)"/>
+                        <text x="690" y="135" font-size="12" fill="#2c3e50">Lyapunov / Jensen</text>
+
+                        <line x1="580" y1="208" x2="514" y2="208" stroke="#2c3e50" stroke-width="2.2" marker-end="url(#arS)"/>
+                        <text x="519" y="200" font-size="12" fill="#2c3e50">Markov</text>
+
+                        <line x1="390" y1="250" x2="390" y2="356" stroke="#2c3e50" stroke-width="2.2" marker-end="url(#arS)"/>
+                        <text x="318" y="300" font-size="12" fill="#2c3e50">ε-sandwich</text>
+
+                        <!-- dashed partial converses -->
+                        <line x1="514" y1="236" x2="576" y2="236" stroke="#d35400" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arD)"/>
+                        <text x="520" y="268" font-size="12" fill="#d35400">+ uniform</text>
+                        <text x="520" y="283" font-size="12" fill="#d35400">integrability (Vitali)</text>
+
+                        <line x1="432" y1="356" x2="432" y2="254" stroke="#d35400" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arD)"/>
+                        <text x="442" y="300" font-size="12" fill="#d35400">if the limit is</text>
+                        <text x="442" y="315" font-size="12" fill="#d35400">a constant c</text>
+
+                        <path d="M 310 228 C 230 228, 160 180, 150 96" fill="none" stroke="#d35400" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arD)"/>
+                        <text x="170" y="252" font-size="12" fill="#d35400">along a subsequence</text>
+                        <text x="170" y="267" font-size="12" fill="#d35400">(Riesz)</text>
+
+                        <path d="M 310 392 C 100 392, 40 300, 60 96" fill="none" stroke="#d35400" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arD)"/>
+                        <text x="112" y="342" font-size="12" fill="#d35400">Skorokhod: a.s. on a</text>
+                        <text x="112" y="357" font-size="12" fill="#d35400">new probability space</text>
+
+                        <!-- legend -->
+                        <line x1="560" y1="330" x2="600" y2="330" stroke="#2c3e50" stroke-width="2.2"/>
+                        <text x="608" y="334" font-size="12" fill="#2c3e50">implication (always true)</text>
+                        <line x1="560" y1="355" x2="600" y2="355" stroke="#d35400" stroke-width="2" stroke-dasharray="6,4"/>
+                        <text x="608" y="359" font-size="12" fill="#2c3e50">partial converse (extra condition)</text>
+                        <text x="560" y="390" font-size="12" fill="#2c3e50">Also: Σ P(|Xₙ−X|&gt;ε) &lt; ∞ for all ε</text>
+                        <text x="560" y="405" font-size="12" fill="#2c3e50">⇒ almost sure (Borel–Cantelli I)</text>
+                    </g>
+                </svg>
+            </div>
+
+            <h3>Proofs of the solid implications</h3>
+            <div class="proof">
+                <span class="pf-title">(a) Almost sure $\Rightarrow$ in probability.</span>
+                Fix $\varepsilon &gt; 0$ and let $A_n = \{\sup_{k \ge n}|X_k - X| &gt; \varepsilon\}$. The events $A_n$ decrease, and $\bigcap_n A_n = \{|X_k - X| &gt; \varepsilon \text{ i.o.}\}$, which is contained in the null set where $X_n(\omega) \not\to X(\omega)$. By continuity of measure from above, $\mathbb{P}(A_n) \downarrow 0$. Since $\{|X_n - X| &gt; \varepsilon\} \subseteq A_n$, we get $\mathbb{P}(|X_n - X| &gt; \varepsilon) \to 0$. $\blacksquare$
+            </div>
+            <div class="proof">
+                <span class="pf-title">(b) $L^r$ $\Rightarrow$ in probability (Markov's inequality).</span>
+                For any $r &gt; 0$, $\ \mathbb{P}(|X_n - X| &gt; \varepsilon) \le \dfrac{\mathbb{E}|X_n - X|^r}{\varepsilon^r} \to 0$. With $r = 2$ this is Chebyshev's inequality, the engine of the weak LLN. $\blacksquare$
+            </div>
+            <div class="proof">
+                <span class="pf-title">(c) $L^s \Rightarrow L^r$ for $s &gt; r \ge 1$ (Lyapunov).</span>
+                By Jensen's inequality applied to the convex map $u \mapsto u^{s/r}$: $\ (\mathbb{E}|Y|^r)^{1/r} \le (\mathbb{E}|Y|^s)^{1/s}$. Hence mean-square convergence implies $L^1$ convergence: $\mathbb{E}|X_n - X| \le \sqrt{\mathbb{E}[(X_n - X)^2]}$. $\blacksquare$
+            </div>
+            <div class="proof">
+                <span class="pf-title">(d) In probability $\Rightarrow$ in distribution (the $\varepsilon$-sandwich).</span>
+                For any $x$ and $\varepsilon &gt; 0$,
+                $$F_n(x) = \mathbb{P}(X_n \le x) \le \mathbb{P}(X \le x + \varepsilon) + \mathbb{P}(|X_n - X| &gt; \varepsilon) = F(x+\varepsilon) + o(1),$$
+                $$F(x - \varepsilon) \le F_n(x) + \mathbb{P}(|X_n - X| &gt; \varepsilon) \;\Rightarrow\; F_n(x) \ge F(x-\varepsilon) - o(1).$$
+                Thus $F(x-\varepsilon) \le \liminf F_n(x) \le \limsup F_n(x) \le F(x+\varepsilon)$. Letting $\varepsilon \downarrow 0$ at a continuity point $x$ of $F$ gives $F_n(x) \to F(x)$. $\blacksquare$
+            </div>
+
+            <h3>Proofs of the partial converses</h3>
+            <div class="proof">
+                <span class="pf-title">(e) In distribution to a constant $\Rightarrow$ in probability.</span>
+                If $X_n \xrightarrow{d} c$, the limit CDF is $\mathbf{1}\{x \ge c\}$, continuous everywhere except at $c$. Then $\mathbb{P}(|X_n - c| &gt; \varepsilon) \le F_n(c - \varepsilon) + 1 - F_n(c + \varepsilon/2) \to 0 + 1 - 1 = 0$. This is why the weak LLN, which has a constant limit $\mu$, can be proved with characteristic functions alone (Khinchin). $\blacksquare$
+            </div>
+            <div class="proof">
+                <span class="pf-title">(f) In probability $\Rightarrow$ almost sure along a subsequence (Riesz).</span>
+                Choose $n_1 &lt; n_2 &lt; \dots$ with $\mathbb{P}(|X_{n_k} - X| &gt; 2^{-k}) \le 2^{-k}$. Since $\sum_k 2^{-k} &lt; \infty$, the first Borel&ndash;Cantelli lemma gives $\mathbb{P}(|X_{n_k} - X| &gt; 2^{-k} \text{ i.o.}) = 0$, hence $X_{n_k} \to X$ almost surely. $\blacksquare$
+            </div>
+            <div class="proof">
+                <span class="pf-title">(g) In probability + uniform integrability $\Leftrightarrow$ $L^1$ (Vitali).</span>
+                $\{X_n\}$ is uniformly integrable if $\lim_{M\to\infty} \sup_n \mathbb{E}[|X_n| \mathbf{1}\{|X_n| &gt; M\}] = 0$. Under this condition no probability mass can "escape to infinity", which is exactly the failure mode of the moving-spike counterexample. A sufficient condition is domination $|X_n| \le Y$ with $\mathbb{E}Y &lt; \infty$ (dominated convergence) or $\sup_n \mathbb{E}|X_n|^{1+\delta} &lt; \infty$.
+            </div>
+            <div class="proof">
+                <span class="pf-title">(h) Skorokhod's representation theorem.</span>
+                If $X_n \xrightarrow{d} X$, there exist a probability space $(\Omega', \mathcal{F}', \mathbb{P}')$ and variables $Y_n \overset{d}{=} X_n$, $Y \overset{d}{=} X$ on it with $Y_n \to Y$ almost surely (take $Y_n = F_n^{-1}(U)$, $Y = F^{-1}(U)$ with $U \sim \mathcal{U}(0,1)$). The original $X_n$ need not converge at all; only copies with the same marginal laws do.
+            </div>
+            <div class="info-callout">
+                <h4 style="color:#21618c;">Continuous Mapping Theorem</h4>
+                If $g$ is continuous (or continuous on a set of probability one under the law of $X$), then $X_n \to X$ implies $g(X_n) \to g(X)$ in the <em>same</em> mode, for each of almost sure, in-probability and in-distribution convergence. This is not true for $L^2$ (take $g(x) = x^2$ and a sequence with bounded second but unbounded fourth moments).
+            </div>
+        </section>
+
+        <!-- 3. COUNTEREXAMPLE LAB -->
+        <section class="panel" id="s3">
+            <h2>3. Counterexample Laboratory: Why the Missing Arrows Fail</h2>
+            <p>
+                Four classical constructions on $\Omega = [0,1]$ with Lebesgue measure (or on an i.i.d. product space). Choose a construction and its parameter: the left plot shows realized trajectories $n \mapsto X_n(\omega)$ for twelve outcomes $\omega$ as an exceedance raster; the right plot shows the three criteria computed <strong>exactly</strong> as functions of $n$: the in-probability criterion $\mathbb{P}(|X_n - X| &gt; \varepsilon)$, the almost-sure criterion $\mathbb{P}(\sup_{k \ge n}|X_k - X| &gt; \varepsilon)$, and the mean-square error $\mathbb{E}[(X_n - X)^2]$.
+            </p>
+            <div class="layout-grid">
+                <div>
+                    <div class="control-group">
+                        <label for="cx-select">Construction:</label>
+                        <select id="cx-select">
+                            <option value="spike" selected>Moving spike: X_n = n^β on (0, 1/n)</option>
+                            <option value="typewriter">Typewriter (sliding indicator)</option>
+                            <option value="bernoulli">Independent Bernoulli(n^(−γ)) events</option>
+                            <option value="signflip">Sign flip: X_n = (−1)^n X, X ~ N(0,1)</option>
+                        </select>
+                    </div>
+                    <div class="controls-grid">
+                        <div class="control-group" id="cx-param-group">
+                            <label for="cx-param"><span id="cx-param-label">Spike exponent β</span>: <span id="cx-param-val" class="val-tag">1.00</span></label>
+                            <input type="range" id="cx-param" min="0" max="1.5" step="0.05" value="1">
+                        </div>
+                        <div class="control-group">
+                            <label for="cx-eps">Tolerance ε: <span id="cx-eps-val" class="val-tag">0.50</span></label>
+                            <input type="range" id="cx-eps" min="0.05" max="0.95" step="0.05" value="0.5">
+                        </div>
+                        <div class="control-group">
+                            <label for="cx-N">Horizon n<sub>max</sub>:</label>
+                            <select id="cx-N">
+                                <option value="64">64</option>
+                                <option value="256" selected>256</option>
+                                <option value="1024">1024</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="btn-row"><button id="cx-resample" class="btn-secondary">Resample outcomes ω</button></div>
+                </div>
+                <div id="cx-desc" class="info-callout" style="margin-top:0;"></div>
+            </div>
+
+            <div class="verdict-grid" id="cx-verdicts"></div>
+
+            <div class="layout-grid">
+                <div>
+                    <h4 class="plot-title">Exceedance raster of realized trajectories</h4>
+                    <p class="plot-caption">One row per outcome ω; a mark at n whenever |X<sub>n</sub>(ω) − X(ω)| &gt; ε. Almost sure convergence ⇔ every row has finitely many marks.</p>
+                    <canvas id="cx-paths" class="plot" width="520" height="320" data-ratio="0.62"></canvas>
+                </div>
+                <div>
+                    <h4 class="plot-title">Exact convergence criteria versus n</h4>
+                    <p class="plot-caption">Logarithmic n-axis. Curves tending to 0 indicate convergence in the corresponding mode.</p>
+                    <canvas id="cx-criteria" class="plot" width="520" height="320" data-ratio="0.62"></canvas>
+                </div>
+            </div>
+            <div id="cx-explain" class="interp"></div>
+        </section>
+
+        <!-- 4. LLN -->
+        <section class="panel" id="s4">
+            <h2>4. The Law of Large Numbers: Three Modes, Three Theorems</h2>
+            <p>
+                Let $X_1, X_2, \dots$ be i.i.d. with mean $\mu = \mathbb{E}[X_1]$ and, when finite, variance $\sigma^2$. Write $S_n = \sum_{i=1}^n X_i$ and $\bar X_n = S_n / n$. The LLN states that $\bar X_n \to \mu$, and each mode of convergence corresponds to a different theorem with different hypotheses.
+            </p>
+
+            <div class="theorem">
+                <span class="th-title">Theorem 4.1 &mdash; Mean-square LLN ($L^2$), requires $\sigma^2 &lt; \infty$ and only uncorrelatedness</span>
+                $$\mathbb{E}\big[(\bar X_n - \mu)^2\big] = \operatorname{Var}(\bar X_n) = \frac{1}{n^2}\operatorname{Var}\Big(\sum_{i=1}^n X_i\Big) = \frac{1}{n^2}\cdot n\sigma^2 = \frac{\sigma^2}{n} \;\xrightarrow[n\to\infty]{}\; 0 .$$
+                The middle equality uses additivity of variance, which needs only $\operatorname{Cov}(X_i, X_j) = 0$ for $i \ne j$ (Section 7). The sample mean is an unbiased estimator, so its MSE is pure variance and decays at rate $1/n$; its root-mean-square error decays at rate $1/\sqrt{n}$.
+            </div>
+
+            <div class="theorem">
+                <span class="th-title">Theorem 4.2 &mdash; Weak LLN (in probability)</span>
+                <strong>Chebyshev's version</strong> ($\sigma^2 &lt; \infty$): combining Theorem 4.1 with Markov's inequality ($L^2 \Rightarrow \mathbb{P}$),
+                $$\mathbb{P}\big(|\bar X_n - \mu| \ge \varepsilon\big) \le \frac{\operatorname{Var}(\bar X_n)}{\varepsilon^2} = \frac{\sigma^2}{n\varepsilon^2} \to 0 .$$
+                <strong>Khinchin's version</strong> (only $\mathbb{E}|X_1| &lt; \infty$): with $\varphi$ the characteristic function of $X_1$, $\varphi(s) = 1 + i\mu s + o(s)$, so
+                $$\varphi_{\bar X_n}(t) = \Big[\varphi\big(t/n\big)\Big]^n = \Big[1 + \frac{i\mu t}{n} + o\big(\tfrac{1}{n}\big)\Big]^n \to e^{i\mu t},$$
+                the characteristic function of the constant $\mu$. By L&eacute;vy's continuity theorem $\bar X_n \xrightarrow{d} \mu$, and convergence in distribution to a constant implies convergence in probability (implication (e) of Section 2).
+            </div>
+
+            <div class="theorem">
+                <span class="th-title">Theorem 4.3 &mdash; Strong LLN (almost sure), Kolmogorov / Etemadi</span>
+                $$\bar X_n \xrightarrow{a.s.} \mu \qquad \Longleftrightarrow \qquad \mathbb{E}|X_1| &lt; \infty \ \text{ and } \ \mu = \mathbb{E}[X_1].$$
+                Etemadi (1981) showed that pairwise independence suffices. The condition is also necessary: if $\mathbb{E}|X_1| = \infty$ then $\limsup |\bar X_n| = \infty$ almost surely.
+            </div>
+            <details class="proof">
+                <summary>Proof of the strong LLN under a finite fourth moment (Borel&ndash;Cantelli argument)</summary>
+                <p>Let $Y_i = X_i - \mu$ and assume $\mathbb{E}[Y_1^4] = \kappa &lt; \infty$. Expanding $\mathbb{E}[(\sum Y_i)^4]$, every term containing a lone index has zero expectation by independence and $\mathbb{E}Y_i = 0$, leaving only $\mathbb{E}[Y_i^4]$ ($n$ terms) and $\mathbb{E}[Y_i^2Y_j^2]$ ($3n(n-1)$ terms):</p>
+                $$\mathbb{E}\big[(S_n - n\mu)^4\big] = n\kappa + 3n(n-1)\sigma^4 \le C n^2 .$$
+                <p>Markov's inequality with $r = 4$ gives $\mathbb{P}(|\bar X_n - \mu| &gt; \varepsilon) \le \dfrac{C n^2}{n^4 \varepsilon^4} = \dfrac{C}{\varepsilon^4 n^2}$, which is summable. By the first Borel&ndash;Cantelli lemma, $|\bar X_n - \mu| &gt; \varepsilon$ only finitely often, almost surely, for every rational $\varepsilon$; a countable intersection of probability-one events completes the proof. Note how the argument converts a fast-enough <em>in-probability</em> rate into <em>almost sure</em> convergence: the Chebyshev rate $1/n$ is not summable, but the fourth-moment rate $1/n^2$ is. $\blacksquare$</p>
+            </details>
+
+            <div class="alert-callout">
+                <h4 style="color:#a04000;">Weak versus strong: what is the practical difference?</h4>
+                The weak LLN says: for a fixed large $n$, most <em>hypothetical</em> repetitions of the experiment produce $\bar X_n$ close to $\mu$. The strong LLN says: on the <em>single</em> infinite data stream that you actually observe, the running mean will eventually enter the band $(\mu - \varepsilon, \mu + \varepsilon)$ and never leave it again. The strong law is what justifies the frequentist definition of probability as a limiting relative frequency, the consistency of Monte Carlo estimators along one long simulation run, and the Glivenko&ndash;Cantelli theorem.
+            </div>
+            <div class="danger-callout">
+                <h4 style="color:#922b21;">When the LLN fails: the Cauchy distribution</h4>
+                For the standard Cauchy law, $\varphi(t) = e^{-|t|}$ and $\mathbb{E}|X_1| = \infty$. Then $\varphi_{\bar X_n}(t) = [e^{-|t|/n}]^n = e^{-|t|}$: the sample mean of $n$ Cauchy variables has <em>exactly the same</em> Cauchy distribution as a single observation. Averaging does not reduce uncertainty at all. The heavy-tailed Pareto law with tail index $\alpha = 1.5$ sits in between: its mean is finite (so the strong LLN holds) but its variance is infinite, so Theorems 4.1 and Chebyshev's bound are unavailable and convergence is visibly slower and more erratic.
+            </div>
+
+            <h3>LLN Laboratory: Monte Carlo verification of the three modes</h3>
+            <p>
+                The simulator generates $m$ independent data streams of length $n_{\max}$. For each $n$ it estimates (i) $p_n = \mathbb{P}(|\bar X_n - \mu| &gt; \varepsilon)$, the in-probability criterion, (ii) $q_n = \mathbb{P}(\sup_{n \le k \le n_{\max}}|\bar X_k - \mu| &gt; \varepsilon)$, a finite-horizon version of the almost-sure criterion (always $q_n \ge p_n$), and (iii) $\operatorname{MSE}_n = \mathbb{E}[(\bar X_n - \mu)^2]$, the mean-square criterion, compared with $\sigma^2/n$.
+            </p>
+            <div class="controls-grid">
+                <div class="control-group">
+                    <label for="lln-dist">Distribution of X<sub>i</sub>:</label>
+                    <select id="lln-dist">
+                        <option value="bern" selected>Bernoulli(0.3)</option>
+                        <option value="unif">Uniform(0, 1)</option>
+                        <option value="exp">Exponential(1) (skewed)</option>
+                        <option value="rad">Rademacher (±1)</option>
+                        <option value="pareto15">Pareto(α = 1.5): finite mean, infinite variance</option>
+                        <option value="cauchy">Cauchy(0, 1): no mean, LLN fails</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="lln-n">Stream length n<sub>max</sub>: <span id="lln-n-val" class="val-tag">2000</span></label>
+                    <input type="range" id="lln-n" min="100" max="5000" step="100" value="2000">
+                </div>
+                <div class="control-group">
+                    <label for="lln-m">Replications m: <span id="lln-m-val" class="val-tag">800</span></label>
+                    <input type="range" id="lln-m" min="100" max="2000" step="100" value="800">
+                </div>
+                <div class="control-group">
+                    <label for="lln-eps">Tolerance ε: <span id="lln-eps-val" class="val-tag">0.020</span></label>
+                    <input type="range" id="lln-eps" min="0.005" max="0.5" step="0.005" value="0.02">
+                </div>
+            </div>
+            <div class="btn-row"><button id="lln-run" class="btn-primary">Run LLN Simulation</button><span id="lln-status" class="muted" style="font-size:0.85rem;"></span></div>
+
+            <div class="metrics-grid">
+                <div class="metric-card" style="border-top:3px solid #2c3e50;"><div class="metric-label">Target μ</div><div id="lln-mu" class="metric-val">-</div><small id="lln-sigma">σ² = -</small></div>
+                <div class="metric-card" style="border-top:3px solid #8e44ad;"><div class="metric-label">p at n<sub>max</sub></div><div id="lln-pn" class="metric-val">-</div><small>P(|X̄ₙ − μ| &gt; ε)</small></div>
+                <div class="metric-card" style="border-top:3px solid #2980b9;"><div class="metric-label">q at n<sub>max</sub>/2</div><div id="lln-qn" class="metric-val">-</div><small>P(sup over k ≥ n of deviation &gt; ε)</small></div>
+                <div class="metric-card" style="border-top:3px solid #e67e22;"><div class="metric-label">Chebyshev bound</div><div id="lln-cheb" class="metric-val">-</div><small>σ²/(n ε²) at n<sub>max</sub></small></div>
+                <div class="metric-card" style="border-top:3px solid #16a085;"><div class="metric-label">n · MSE at n<sub>max</sub></div><div id="lln-nmse" class="metric-val">-</div><small>should approach σ²</small></div>
+                <div class="metric-card" style="border-top:3px solid #c0392b;"><div class="metric-label">log–log MSE slope</div><div id="lln-slope" class="metric-val">-</div><small>theory: −1</small></div>
+            </div>
+
+            <div class="layout-grid">
+                <div>
+                    <h4 class="plot-title">Running means X̄<sub>n</sub>(ω) for 40 streams</h4>
+                    <p class="plot-caption">Shaded: the ε-band around μ. Logarithmic n-axis.</p>
+                    <canvas id="lln-paths" class="plot" width="520" height="320" data-ratio="0.62"></canvas>
+                </div>
+                <div>
+                    <h4 class="plot-title">In-probability vs. almost-sure criteria</h4>
+                    <p class="plot-caption">p<sub>n</sub> (purple), q<sub>n</sub> (blue), Chebyshev bound (orange, dashed).</p>
+                    <canvas id="lln-prob" class="plot" width="520" height="320" data-ratio="0.62"></canvas>
+                </div>
+            </div>
+            <div class="layout-grid">
+                <div>
+                    <h4 class="plot-title">Mean-square criterion: MSE<sub>n</sub> vs. σ²/n (log–log)</h4>
+                    <p class="plot-caption">A straight line of slope −1 is the signature of the 1/n variance decay.</p>
+                    <canvas id="lln-mse" class="plot" width="520" height="320" data-ratio="0.62"></canvas>
+                </div>
+                <div id="lln-interpret" class="interp stat-callout" style="margin-top:2.2rem;"></div>
+            </div>
+        </section>
+
+        <!-- 5. CLT -->
+        <section class="panel" id="s5">
+            <h2>5. The Central Limit Theorem: Convergence in Distribution Only</h2>
+            <p>
+                The LLN says that $\bar X_n - \mu \to 0$. It is natural to ask at which rate, and what the fluctuations look like at that rate. The CLT answers both questions at once: the fluctuations are of order $1/\sqrt{n}$, and after magnifying them by $\sqrt{n}$ they follow a universal Gaussian law, whatever the distribution of the $X_i$ (provided $\sigma^2 &lt; \infty$).
+            </p>
+            <div class="theorem">
+                <span class="th-title">Theorem 5.1 &mdash; Lindeberg&ndash;L&eacute;vy CLT</span>
+                If $X_1, X_2, \dots$ are i.i.d. with $\mathbb{E}[X_1] = \mu$ and $0 &lt; \sigma^2 &lt; \infty$, then
+                $$Z_n = \frac{S_n - n\mu}{\sigma\sqrt{n}} = \frac{\sqrt{n}\,(\bar X_n - \mu)}{\sigma} \xrightarrow{d} \mathcal{N}(0, 1), \qquad\text{i.e.}\qquad \sup_{x}\big|\mathbb{P}(Z_n \le x) - \Phi(x)\big| \to 0 .$$
+                (The uniform convergence of CDFs follows from pointwise convergence because $\Phi$ is continuous: P&oacute;lya's theorem.)
+            </div>
+            <details class="proof" open>
+                <summary>Proof via characteristic functions, and why the scaling must be $\sqrt{n}$</summary>
+                <p>Let $Y_i = (X_i - \mu)/\sigma$, so $\mathbb{E}Y_i = 0$, $\mathbb{E}Y_i^2 = 1$ and, by Taylor expansion, $\varphi_Y(s) = 1 - \tfrac{s^2}{2} + o(s^2)$. For a general normalization $T_n = n^{-a}\sum_{i=1}^n Y_i$, independence gives the product formula</p>
+                $$\varphi_{T_n}(t) = \Big[\varphi_Y\big(t\,n^{-a}\big)\Big]^n = \Big[1 - \frac{t^2}{2\,n^{2a}} + o\big(n^{-2a}\big)\Big]^n \;\longrightarrow\; \begin{cases} 1 &amp; a &gt; 1/2 \quad (\text{degenerate limit } \delta_0) \\ e^{-t^2/2} &amp; a = 1/2 \quad (\mathcal{N}(0,1)) \\ \mathbf{1}\{t = 0\} &amp; a &lt; 1/2 \quad (\text{mass escapes to } \pm\infty) \end{cases}$$
+                <p>The limit $\mathbf{1}\{t=0\}$ is not continuous at 0, so it is not a characteristic function: the sequence is not tight. Hence $a = 1/2$ is the <em>unique</em> exponent for which a non-degenerate limit law exists. This is the characteristic-function counterpart of the variance computation $\operatorname{Var}(n^{-a}S_n) = n^{1-2a}\sigma^2$, which is bounded away from both $0$ and $\infty$ only for $a = 1/2$. L&eacute;vy's continuity theorem converts $\varphi_{Z_n} \to e^{-t^2/2}$ into $Z_n \xrightarrow{d} \mathcal{N}(0,1)$. $\blacksquare$</p>
+            </details>
+
+            <div class="theorem">
+                <span class="th-title">Extensions</span>
+                <strong>Lindeberg&ndash;Feller</strong> (independent, non-identical, $s_n^2 = \sum_{k=1}^n \sigma_k^2$): if for every $\varepsilon &gt; 0$
+                $$\frac{1}{s_n^2}\sum_{k=1}^n \mathbb{E}\Big[(X_k - \mu_k)^2\,\mathbf{1}\{|X_k - \mu_k| &gt; \varepsilon s_n\}\Big] \to 0,$$
+                then $(S_n - \sum\mu_k)/s_n \xrightarrow{d} \mathcal{N}(0,1)$. The condition says that no single summand dominates the total variance. <strong>Lyapunov</strong> gives the sufficient condition $s_n^{-(2+\delta)}\sum_k \mathbb{E}|X_k - \mu_k|^{2+\delta} \to 0$. <strong>Multivariate CLT</strong> (via Cram&eacute;r&ndash;Wold): $\sqrt{n}(\bar{\mathbf{X}}_n - \boldsymbol\mu) \xrightarrow{d} \mathcal{N}_p(\mathbf{0}, \boldsymbol\Sigma)$.
+            </div>
+            <div class="theorem">
+                <span class="th-title">Theorem 5.2 &mdash; Berry&ndash;Esseen (rate of convergence in distribution)</span>
+                If moreover $\rho = \mathbb{E}|X_1 - \mu|^3 &lt; \infty$, then for every $n$
+                $$\sup_{x \in \mathbb{R}}\big|\mathbb{P}(Z_n \le x) - \Phi(x)\big| \le \frac{C\,\rho}{\sigma^3\sqrt{n}}, \qquad C \le 0.4748 \ \text{(Shevtsova, 2011)}.$$
+                The error of the Gaussian approximation is itself $O(1/\sqrt{n})$. The leading term is the one-term Edgeworth correction $-\dfrac{\gamma_1}{6\sqrt{n}}(x^2 - 1)\phi(x)$, where $\gamma_1 = \mathbb{E}[(X-\mu)^3]/\sigma^3$ is the skewness: skewed distributions converge more slowly.
+            </div>
+
+            <div class="danger-callout">
+                <h4 style="color:#922b21;">Why the CLT can never hold in probability</h4>
+                Suppose $Z_n \xrightarrow{\mathbb{P}} Z$ for some random variable $Z$. Then $Z_{2n} - Z_n \xrightarrow{\mathbb{P}} 0$. But $S_n$ and $S_{2n}$ share their first $n$ summands, so $\operatorname{Cov}(S_n, S_{2n}) = n\sigma^2$ and
+                $$\operatorname{Corr}(Z_n, Z_{2n}) = \frac{n\sigma^2}{\sigma\sqrt{n}\cdot\sigma\sqrt{2n}} = \frac{1}{\sqrt 2}, \qquad \operatorname{Var}(Z_{2n} - Z_n) = 1 + 1 - 2\cdot\tfrac{1}{\sqrt2} = 2 - \sqrt{2} \approx 0.586 \quad \forall\, n .$$
+                In fact $(Z_n, Z_{2n}) \xrightarrow{d} \mathcal{N}_2$ with correlation $1/\sqrt2$, so $Z_{2n} - Z_n \xrightarrow{d} \mathcal{N}(0, 2-\sqrt2)$, which is not $\delta_0$. The standardized sums keep "refreshing" their randomness: the limit law is stable but the random variables never settle. The CLT is a statement about the <em>shape of the uncertainty</em>, not about a limiting random quantity. (The a.s. behaviour of $Z_n$ is described by the Law of the Iterated Logarithm: $\limsup_n Z_n/\sqrt{2\log\log n} = 1$ almost surely, so $Z_n$ oscillates unboundedly.)
+            </div>
+
+            <h3>CLT Laboratory: shape, rate and the failure of in-probability convergence</h3>
+            <p>
+                For each replication the simulator draws $2n$ observations and computes both $Z_n$ (first $n$) and $Z_{2n}$ (all $2n$). The distance $D_n = \sup_x |F_n(x) - \Phi(x)|$ is computed <strong>exactly</strong> for the Bernoulli, Rademacher (Binomial law of $S_n$) and Exponential (Gamma law of $S_n$) cases, and by Monte Carlo for the others.
+            </p>
+            <div class="controls-grid">
+                <div class="control-group">
+                    <label for="clt-dist">Distribution of X<sub>i</sub>:</label>
+                    <select id="clt-dist">
+                        <option value="bern">Bernoulli(0.3) (lattice, skewed)</option>
+                        <option value="unif">Uniform(0, 1) (symmetric)</option>
+                        <option value="exp" selected>Exponential(1) (skewness 2)</option>
+                        <option value="rad">Rademacher ±1 (lattice, symmetric)</option>
+                        <option value="pareto25">Pareto(α = 2.5): finite variance, infinite 3rd moment</option>
+                        <option value="cauchy">Cauchy(0, 1): infinite variance, CLT fails</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="clt-n">Sample size n: <span id="clt-n-val" class="val-tag">10</span></label>
+                    <input type="range" id="clt-n" min="1" max="400" step="1" value="10">
+                </div>
+                <div class="control-group">
+                    <label for="clt-m">Replications m: <span id="clt-m-val" class="val-tag">10000</span></label>
+                    <input type="range" id="clt-m" min="1000" max="30000" step="1000" value="10000">
+                </div>
+            </div>
+            <div class="btn-row">
+                <button id="clt-run" class="btn-primary">Run CLT Simulation</button>
+                <button class="btn-secondary clt-preset" data-n="1">n = 1</button>
+                <button class="btn-secondary clt-preset" data-n="5">n = 5</button>
+                <button class="btn-secondary clt-preset" data-n="30">n = 30</button>
+                <button class="btn-secondary clt-preset" data-n="200">n = 200</button>
+                <span id="clt-status" class="muted" style="font-size:0.85rem;"></span>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card" style="border-top:3px solid #8e44ad;"><div class="metric-label">Kolmogorov distance Dₙ</div><div id="clt-ks" class="metric-val">-</div><small id="clt-ks-type">sup |Fₙ − Φ|</small></div>
+                <div class="metric-card" style="border-top:3px solid #e67e22;"><div class="metric-label">Berry–Esseen bound</div><div id="clt-be" class="metric-val">-</div><small>0.4748 ρ / (σ³ √n)</small></div>
+                <div class="metric-card" style="border-top:3px solid #7f8c8d;"><div class="metric-label">Monte Carlo noise</div><div id="clt-noise" class="metric-val">-</div><small>≈ 0.87 / √m</small></div>
+                <div class="metric-card" style="border-top:3px solid #2980b9;"><div class="metric-label">Corr(Zₙ, Z₂ₙ)</div><div id="clt-corr" class="metric-val">-</div><small>theory: 1/√2 ≈ 0.7071</small></div>
+                <div class="metric-card" style="border-top:3px solid #c0392b;"><div class="metric-label">Var(Z₂ₙ − Zₙ)</div><div id="clt-vardiff" class="metric-val">-</div><small>theory: 2 − √2 ≈ 0.5858</small></div>
+                <div class="metric-card" style="border-top:3px solid #16a085;"><div class="metric-label">Skewness of Zₙ</div><div id="clt-skew" class="metric-val">-</div><small id="clt-skew-th">theory: γ₁/√n</small></div>
+            </div>
+
+            <div class="layout-grid">
+                <div>
+                    <h4 class="plot-title">Histogram of Zₙ vs. standard Normal density</h4>
+                    <p class="plot-caption">Bars: simulated density. Curve: φ(x). For Cauchy the statistic is X̄ₙ, overlaid with the Cauchy density.</p>
+                    <canvas id="clt-hist" class="plot" width="520" height="320" data-ratio="0.62"></canvas>
+                </div>
+                <div>
+                    <h4 class="plot-title">CDF of Zₙ vs. Φ (where Dₙ is attained)</h4>
+                    <p class="plot-caption">Exact CDF (or ECDF) in purple, Φ in black; the vertical red segment marks sup |Fₙ − Φ|.</p>
+                    <canvas id="clt-ecdf" class="plot" width="520" height="320" data-ratio="0.62"></canvas>
+                </div>
+            </div>
+            <div class="layout-grid">
+                <div>
+                    <h4 class="plot-title">Rate of convergence: Dₙ vs. n (log–log)</h4>
+                    <p class="plot-caption">Purple: Dₙ. Orange dashed: Berry–Esseen bound ∝ 1/√n. Grey: Monte Carlo noise floor.</p>
+                    <canvas id="clt-rate" class="plot" width="520" height="320" data-ratio="0.62"></canvas>
+                </div>
+                <div>
+                    <h4 class="plot-title">Scatter of (Zₙ, Z₂ₙ) on the same data streams</h4>
+                    <p class="plot-caption">The cloud never collapses onto the diagonal: no convergence in probability.</p>
+                    <canvas id="clt-scatter" class="plot" width="520" height="320" data-ratio="0.62"></canvas>
+                </div>
+            </div>
+            <div id="clt-interpret" class="interp stat-callout"></div>
+        </section>
+
+        <!-- 6. MAP OF RESULTS -->
+        <section class="panel" id="s6">
+            <h2>6. Map of Asymptotic Results in Probability and Statistics</h2>
+            <p>Each mode of convergence has a precise job in statistics. Consistency results live in the stronger modes; inferential procedures (confidence intervals, tests) rely on convergence in distribution, combined with in-probability results through Slutsky's lemma.</p>
+            <div class="table-scroll-container">
+                <table class="comparison-table" style="min-width:880px;">
+                    <thead>
+                        <tr><th>Result</th><th>Statement</th><th>Mode</th><th>Role in statistics</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Weak LLN</strong></td><td>$\bar X_n \to \mu$</td><td>In probability</td><td>Weak consistency of moment estimators; method of moments</td></tr>
+                        <tr><td><strong>Strong LLN</strong></td><td>$\bar X_n \to \mu$</td><td>Almost sure</td><td>Strong consistency; frequency interpretation of probability; Monte Carlo integration $\frac1n\sum g(U_i) \to \int g$</td></tr>
+                        <tr><td><strong>$L^2$ LLN</strong></td><td>$\mathbb{E}[(\bar X_n - \mu)^2] = \sigma^2/n$</td><td>Mean square</td><td>MSE of the sample mean; standard error $\sigma/\sqrt{n}$; efficiency comparisons</td></tr>
+                        <tr><td><strong>Glivenko&ndash;Cantelli</strong></td><td>$\sup_x|\hat F_n(x) - F(x)| \to 0$</td><td>Almost sure (uniform in $x$)</td><td>The empirical distribution recovers the population: foundation of the bootstrap and of nonparametric statistics. DKW: $\mathbb{P}(\sup_x|\hat F_n - F| &gt; \varepsilon) \le 2e^{-2n\varepsilon^2}$</td></tr>
+                        <tr><td><strong>CLT</strong></td><td>$\sqrt{n}(\bar X_n - \mu)/\sigma \to \mathcal{N}(0,1)$</td><td>In distribution</td><td>Large-sample confidence intervals $\bar x \pm z_{1-\alpha/2}\,\sigma/\sqrt{n}$ and $z$-tests</td></tr>
+                        <tr><td><strong>Slutsky's lemma</strong></td><td>$A_n \xrightarrow{d} A$, $B_n \xrightarrow{\mathbb{P}} c$ $\Rightarrow$ $A_n B_n \xrightarrow{d} cA$, $A_n + B_n \xrightarrow{d} A + c$</td><td>Mixes d and P</td><td>Replacing $\sigma$ by the consistent $s_n$: $\sqrt{n}(\bar X_n - \mu)/s_n \xrightarrow{d} \mathcal{N}(0,1)$, the asymptotic $t$-statistic</td></tr>
+                        <tr><td><strong>Delta method</strong></td><td>$\sqrt{n}\,(g(\bar X_n) - g(\mu)) \xrightarrow{d} \mathcal{N}(0, g'(\mu)^2\sigma^2)$</td><td>In distribution</td><td>Standard errors of transformed estimators (log-odds, ratios, variance-stabilizing transforms)</td></tr>
+                        <tr><td><strong>MLE asymptotics</strong></td><td>$\hat\theta_n \xrightarrow{\mathbb{P}/a.s.} \theta_0$, $\ \sqrt{n}(\hat\theta_n - \theta_0) \xrightarrow{d} \mathcal{N}(0, I(\theta_0)^{-1})$</td><td>P / a.s. and d</td><td>Wald intervals; efficiency (Cram&eacute;r&ndash;Rao bound attained asymptotically)</td></tr>
+                        <tr><td><strong>Wilks' theorem</strong></td><td>$-2\log\Lambda_n \xrightarrow{d} \chi^2_k$</td><td>In distribution</td><td>Likelihood-ratio tests; the $G^2$ statistic of contingency tables (Homework 7)</td></tr>
+                        <tr><td><strong>Pearson's $\chi^2$</strong></td><td>$\sum (O - E)^2/E \xrightarrow{d} \chi^2_{df}$</td><td>In distribution</td><td>Goodness-of-fit and independence tests; follows from the multivariate CLT</td></tr>
+                        <tr><td><strong>Donsker / Kolmogorov</strong></td><td>$\sqrt{n}(\hat F_n - F) \Rightarrow$ Brownian bridge</td><td>In distribution (functional)</td><td>Kolmogorov&ndash;Smirnov test: $\sqrt{n}\sup_x|\hat F_n - F|$ has a distribution-free limit</td></tr>
+                        <tr><td><strong>Berry&ndash;Esseen</strong></td><td>$\sup_x|F_n - \Phi| \le C\rho/(\sigma^3\sqrt n)$</td><td>Rate in distribution</td><td>How large $n$ must be for the Normal approximation; the "$n \ge 30$" rule is a crude heuristic</td></tr>
+                        <tr><td><strong>Law of the Iterated Logarithm</strong></td><td>$\limsup \dfrac{S_n - n\mu}{\sigma\sqrt{2n\log\log n}} = 1$</td><td>Almost sure</td><td>Exact envelope of a.s. fluctuations; sequential testing and "anytime-valid" confidence sequences</td></tr>
+                        <tr><td><strong>Bernstein&ndash;von Mises</strong></td><td>$\big\|\Pi(\cdot \mid X_{1:n}) - \mathcal{N}(\hat\theta_n, (nI(\theta_0))^{-1})\big\|_{TV} \xrightarrow{\mathbb{P}} 0$</td><td>In probability (of a distance between distributions)</td><td>Bayesian credible intervals are asymptotically frequentist confidence intervals (Section 16)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 7. WHY SQRT N -->
+        <section class="panel" id="s7">
+            <h2>7. Why $\sqrt{n}$? Additivity of Variance, Independence and Statistical Precision</h2>
+
+            <h3>7.1 The variance of a sum</h3>
+            <p>For any square-integrable $X_1, \dots, X_n$, bilinearity of covariance gives the exact identity</p>
+            $$\operatorname{Var}\Big(\sum_{i=1}^n X_i\Big) = \sum_{i=1}^n \operatorname{Var}(X_i) + 2\sum_{1 \le i &lt; j \le n} \operatorname{Cov}(X_i, X_j).$$
+            <p>
+                The first sum has $n$ terms, the second has $n(n-1)/2$ terms. If the variables are <strong>uncorrelated</strong> (in particular if they are independent), the $O(n^2)$ cross terms vanish and variance becomes <strong>additive</strong> (Bienaym&eacute;'s identity): $\operatorname{Var}(S_n) = n\sigma^2$. Standard deviations are not additive, they add in quadrature like the legs of a right triangle, because uncorrelated centred variables are <em>orthogonal</em> vectors in $L^2$ and $\|Y_1 + \dots + Y_n\|_2^2 = \|Y_1\|_2^2 + \dots + \|Y_n\|_2^2$ is Pythagoras' theorem. Therefore
+            </p>
+            $$\operatorname{sd}(S_n) = \sigma\sqrt{n}, \qquad \operatorname{sd}(\bar X_n) = \frac{\sigma}{\sqrt{n}} \quad (\text{the standard error}).$$
+            <p>
+                The signal $\mathbb{E}[S_n] = n\mu$ grows like $n$ while the noise grows only like $\sqrt{n}$: <strong>random errors partially cancel</strong>, because positive and negative deviations are equally likely and uncorrelated. Signal-to-noise ratio grows as $\sqrt{n}\,\mu/\sigma$. Three normalizations of $S_n$ therefore behave very differently:
+            </p>
+            <div class="table-scroll-container">
+                <table class="comparison-table">
+                    <thead><tr><th>Normalization</th><th>Variance</th><th>Limit</th><th>Theorem</th></tr></thead>
+                    <tbody>
+                        <tr><td>$S_n - n\mu$</td><td>$n\sigma^2 \to \infty$</td><td>none: spreads without bound</td><td>random-walk diffusion</td></tr>
+                        <tr><td>$(S_n - n\mu)/n$</td><td>$\sigma^2/n \to 0$</td><td>degenerate at 0</td><td>LLN (a.s., P, $L^2$)</td></tr>
+                        <tr><td>$(S_n - n\mu)/\sqrt{n}$</td><td>$\sigma^2$ (constant)</td><td>$\mathcal{N}(0, \sigma^2)$</td><td>CLT (in distribution)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>7.2 The precise role of independence</h3>
+            <ul>
+                <li><strong>For the variance identity</strong> (and hence the $L^2$ and weak LLN), <em>uncorrelatedness</em> is enough. Independence is stronger than needed.</li>
+                <li><strong>For the CLT</strong>, uncorrelatedness is <em>not</em> enough: the characteristic-function proof uses $\varphi_{S_n} = \prod_i \varphi_{X_i}$, a factorization of the whole distribution that requires independence (or a substitute such as martingale differences or mixing conditions).</li>
+                <li><strong>Under weak dependence</strong> (e.g. a stationary AR(1) process with autocorrelation $\phi^{|h|}$), $\sqrt{n}$ survives but $\sigma^2$ must be replaced by the <em>long-run variance</em>
+                    $$\sigma^2_{LR} = \sum_{h=-\infty}^{\infty}\gamma(h) = \sigma^2\,\frac{1+\phi}{1-\phi}, \qquad n_{\text{eff}} = n\,\frac{\sigma^2}{\sigma^2_{LR}} = n\,\frac{1-\phi}{1+\phi}.$$
+                    Positive correlation reduces the effective sample size: naive standard errors are too small and confidence intervals undercover.</li>
+                <li><strong>Under strong dependence</strong> (equicorrelation $\operatorname{Corr}(X_i, X_j) = \rho &gt; 0$, a common shock), $\operatorname{Var}(S_n) = n\sigma^2 + n(n-1)\rho\sigma^2 \sim \rho\sigma^2 n^2$. The standard deviation grows like $n$, the cross terms dominate, $\operatorname{Var}(\bar X_n) \to \rho\sigma^2 &gt; 0$, and the LLN itself fails: $\bar X_n$ converges to a random limit (de Finetti), not to $\mu$.</li>
+                <li><strong>Under heavy tails</strong> ($\sigma^2 = \infty$), the relevant scaling is $n^{1/\alpha}$ with $\alpha &lt; 2$ the tail index, and the limit laws are $\alpha$-stable rather than Gaussian (generalized CLT). For Cauchy ($\alpha = 1$) the scaling is $n$, so $S_n/n$ does not concentrate.</li>
+            </ul>
+
+            <h3>7.3 Consequences for statistical inference</h3>
+            <p>
+                Since $\operatorname{se}(\bar X_n) = \sigma/\sqrt{n}$, a $(1-\alpha)$ confidence interval has half-width $E = z_{1-\alpha/2}\,\sigma/\sqrt n$. Solving for the sample size,
+            </p>
+            $$n = \Big\lceil \Big(\frac{z_{1-\alpha/2}\,\sigma}{E}\Big)^2 \Big\rceil .$$
+            <p>
+                <strong>Halving the margin of error requires four times as much data; one more significant digit requires one hundred times as much.</strong> This "square-root law" governs survey design, A/B tests, Monte Carlo simulation (error $\propto 1/\sqrt{\text{number of runs}}$, independent of dimension), and the power of hypothesis tests: a $z$-test statistic $\sqrt{n}(\bar X_n - \mu_0)/\sigma$ has mean $\sqrt{n}\,\delta/\sigma$ under an alternative $\mu_0 + \delta$, so power depends on $n$ through $\sqrt n$. Estimators with error of exact order $1/\sqrt n$ are called <em>$\sqrt n$-consistent</em>: by the Cram&eacute;r&ndash;Rao bound, $\operatorname{Var}(\hat\theta) \ge 1/(nI(\theta))$, no regular estimator in a regular parametric model can do better. Faster rates occur only in non-regular problems (e.g. the MLE of $\theta$ in $\mathcal{U}(0,\theta)$ converges at rate $1/n$), and slower rates in nonparametric problems (kernel density estimation: $n^{-2/5}$).
+            </p>
+
+            <h3>Dependence Laboratory: when does $\sqrt{n}$ survive?</h3>
+            <p>Simulate $m$ replications of a Gaussian sequence with unit marginal variance under three dependence structures. The left plot shows $\operatorname{sd}(S_n)$ on a log&ndash;log scale (slope $1/2$ = the $\sqrt n$ law, slope $1$ = no averaging). The right plot shows the actual coverage of the naive interval $\bar X_n \pm 1.96/\sqrt n$, which assumes independence.</p>
+            <div class="controls-grid">
+                <div class="control-group">
+                    <label for="dep-model">Dependence structure:</label>
+                    <select id="dep-model">
+                        <option value="iid">Independent (i.i.d.)</option>
+                        <option value="ar1" selected>AR(1): Corr(Xₜ, Xₜ₊ₕ) = φ^h</option>
+                        <option value="equi">Equicorrelated (common shock): Corr = ρ</option>
+                    </select>
+                </div>
+                <div class="control-group" id="dep-param-group">
+                    <label for="dep-param"><span id="dep-param-label">Autocorrelation φ</span>: <span id="dep-param-val" class="val-tag">0.60</span></label>
+                    <input type="range" id="dep-param" min="-0.9" max="0.95" step="0.05" value="0.6">
+                </div>
+                <div class="control-group">
+                    <label for="dep-n">Maximum n: <span id="dep-n-val" class="val-tag">2000</span></label>
+                    <input type="range" id="dep-n" min="200" max="5000" step="100" value="2000">
+                </div>
+                <div class="control-group">
+                    <label for="dep-m">Replications m: <span id="dep-m-val" class="val-tag">600</span></label>
+                    <input type="range" id="dep-m" min="100" max="2000" step="100" value="600">
+                </div>
+            </div>
+            <div class="btn-row"><button id="dep-run" class="btn-primary">Run Dependence Simulation</button><span id="dep-status" class="muted" style="font-size:0.85rem;"></span></div>
+            <div class="metrics-grid">
+                <div class="metric-card" style="border-top:3px solid #2c3e50;"><div class="metric-label">Variance inflation Var(Sₙ)/n</div><div id="dep-vif" class="metric-val">-</div><small id="dep-vif-th">theory: -</small></div>
+                <div class="metric-card" style="border-top:3px solid #8e44ad;"><div class="metric-label">Effective sample size</div><div id="dep-neff" class="metric-val">-</div><small>n / VIF at maximum n</small></div>
+                <div class="metric-card" style="border-top:3px solid #2980b9;"><div class="metric-label">Fitted slope of log sd(Sₙ)</div><div id="dep-slope" class="metric-val">-</div><small>√n law ⇔ 0.5</small></div>
+                <div class="metric-card" style="border-top:3px solid #c0392b;"><div class="metric-label">Naive 95% CI coverage</div><div id="dep-cov" class="metric-val">-</div><small id="dep-cov-th">theory: -</small></div>
+            </div>
+            <div class="layout-grid">
+                <div>
+                    <h4 class="plot-title">sd(Sₙ) vs. n (log–log)</h4>
+                    <p class="plot-caption">Dots: simulation. Purple: exact theory. Grey dashed: √n reference. Light grey: slope-1 reference.</p>
+                    <canvas id="dep-sd" class="plot" width="520" height="320" data-ratio="0.62"></canvas>
+                </div>
+                <div>
+                    <h4 class="plot-title">Coverage of the naive interval X̄ₙ ± 1.96/√n</h4>
+                    <p class="plot-caption">Nominal 95% (green dashed). Dots: simulation. Curve: 2Φ(1.96/√VIFₙ) − 1.</p>
+                    <canvas id="dep-cov-plot" class="plot" width="520" height="320" data-ratio="0.62"></canvas>
+                </div>
+            </div>
+            <div id="dep-interpret" class="interp stat-callout"></div>
+
+            <h3>Sample-Size Planner: the square-root law in practice</h3>
+            <div class="layout-grid">
+                <div>
+                    <div class="controls-grid">
+                        <div class="control-group">
+                            <label for="ss-sigma">Population sd σ:</label>
+                            <input type="number" id="ss-sigma" value="15" min="0.0001" step="any">
+                        </div>
+                        <div class="control-group">
+                            <label for="ss-margin">Target margin E:</label>
+                            <input type="number" id="ss-margin" value="2" min="0.0001" step="any">
+                        </div>
+                        <div class="control-group">
+                            <label for="ss-conf">Confidence level:</label>
+                            <select id="ss-conf">
+                                <option value="0.90">90%</option>
+                                <option value="0.95" selected>95%</option>
+                                <option value="0.99">99%</option>
+                                <option value="0.999">99.9%</option>
+                            </select>
+                        </div>
+                    </div>
+                    <p class="muted" style="font-size:0.85rem;">Example: mean session duration in minutes with σ ≈ 15. The table shows how n scales as the margin shrinks.</p>
+                </div>
+                <div>
+                    <div class="table-scroll-container" style="margin-top:0;"><div id="ss-table"></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <div class="part-banner">
+            <h2>Part II &mdash; Conditional Probability, Bayes' Theorem and Statistical Inference</h2>
+            <p>How probabilities are revised in the light of evidence, and how this revision becomes a theory of inference.</p>
+        </div>
+
+        <!-- 8. CONDITIONAL PROBABILITY -->
+        <section class="panel" id="s8">
+            <h2>8. Conditional Probability in Probability Theory and in Statistics</h2>
+            <div class="theorem">
+                <span class="th-title">Definition 8.1 &mdash; Conditional probability</span>
+                For events $A, B \in \mathcal{F}$ with $\mathbb{P}(B) &gt; 0$,
+                $$\mathbb{P}(A \mid B) = \frac{\mathbb{P}(A \cap B)}{\mathbb{P}(B)} .$$
+                For fixed $B$, the map $A \mapsto \mathbb{P}(A \mid B)$ is itself a probability measure $\mathbb{P}_B$ on $(\Omega, \mathcal{F})$, concentrated on $B$. Conditioning <em>restricts the sample space to $B$ and renormalizes</em>: outcomes incompatible with the information are discarded, and the relative proportions among the remaining ones are preserved.
+            </div>
+            <p>Three structural consequences follow directly from the definition:</p>
+            <ul>
+                <li><strong>Multiplication (chain) rule:</strong> $\mathbb{P}(A_1 \cap \dots \cap A_n) = \mathbb{P}(A_1)\,\mathbb{P}(A_2 \mid A_1)\cdots\mathbb{P}(A_n \mid A_1 \cap \dots \cap A_{n-1})$. This is how joint models are built in practice, e.g. Markov chains and Bayesian networks.</li>
+                <li><strong>Law of total probability:</strong> if $\{B_1, \dots, B_k\}$ is a partition of $\Omega$ with $\mathbb{P}(B_j) &gt; 0$, then $\mathbb{P}(A) = \sum_j \mathbb{P}(A \mid B_j)\,\mathbb{P}(B_j)$: an unconditional probability is a weighted average of conditional ones.</li>
+                <li><strong>Independence</strong> is the special case in which information about $B$ is irrelevant: $\mathbb{P}(A \mid B) = \mathbb{P}(A) \iff \mathbb{P}(A \cap B) = \mathbb{P}(A)\mathbb{P}(B)$. <strong>Conditional independence</strong> $A \perp B \mid C$ means $\mathbb{P}(A \cap B \mid C) = \mathbb{P}(A \mid C)\mathbb{P}(B \mid C)$; neither independence nor conditional independence implies the other (Simpson's paradox and collider bias of Homework 7 are instances).</li>
+            </ul>
+            <div class="info-callout">
+                <h4 style="color:#21618c;">Conditioning on events of probability zero: conditional expectation</h4>
+                For continuous variables, $\mathbb{P}(X = x) = 0$ and Definition 8.1 cannot be applied directly. Kolmogorov's solution defines $\mathbb{E}[Y \mid \mathcal{G}]$ for a sub-$\sigma$-algebra $\mathcal{G}$ as the ($\mathcal{G}$-measurable, a.s. unique) random variable satisfying $\mathbb{E}[Y\mathbf{1}_G] = \mathbb{E}[\mathbb{E}[Y\mid\mathcal{G}]\mathbf{1}_G]$ for all $G \in \mathcal{G}$. For $Y \in L^2$ this is the <strong>orthogonal projection</strong> of $Y$ onto $L^2(\mathcal{G})$, the best mean-square predictor of $Y$ given the information $\mathcal{G}$, which links conditional probability back to the $L^2$ geometry of Part I. With densities, it reduces to $f_{Y\mid X}(y \mid x) = f_{X,Y}(x,y)/f_X(x)$. Conditional densities depend on how the conditioning event is approached (Borel&ndash;Kolmogorov paradox), which is why the $\sigma$-algebra formulation is needed.
+            </div>
+            <h3>The two readings of $p(x \mid \theta)$ in statistics</h3>
+            <p>
+                A statistical model is a family of distributions $\{p(x \mid \theta) : \theta \in \Theta\}$. The same expression is read in two different ways:
+            </p>
+            <ul>
+                <li><strong>As a function of the data $x$, with $\theta$ fixed:</strong> it is a probability (mass or density) function, the <em>sampling distribution</em>. It sums or integrates to 1 over $x$. This is the probability-theory reading, used to compute the distribution of estimators, $p$-values and power.</li>
+                <li><strong>As a function of $\theta$, with the observed data $x$ fixed:</strong> it is the <strong>likelihood function</strong> $L(\theta; x) = p(x \mid \theta)$. It is <em>not</em> a probability distribution over $\theta$: it need not integrate to 1, and it is only defined up to a multiplicative constant not depending on $\theta$. It measures how well each parameter value explains the data actually observed. Maximizing it gives the MLE; its curvature gives the Fisher information $I(\theta) = -\mathbb{E}[\partial^2_\theta \log p(X\mid\theta)]$.</li>
+            </ul>
+            <p>
+                Frequentist inference conditions on $\theta$ and treats the data as random: probabilities refer to hypothetical repetitions of the sampling process. Bayesian inference conditions on the observed data and treats $\theta$ as uncertain: probabilities express degrees of belief about $\theta$. Bayes' Theorem is precisely the operation that <strong>inverts the direction of conditioning</strong> from $p(x \mid \theta)$ to $p(\theta \mid x)$.
+            </p>
+            <div class="alert-callout">
+                <h4 style="color:#a04000;">The inversion fallacy</h4>
+                $\mathbb{P}(A \mid B)$ and $\mathbb{P}(B \mid A)$ are generally very different: $\mathbb{P}(\text{alert} \mid \text{attack})$ can be 99% while $\mathbb{P}(\text{attack} \mid \text{alert})$ is below 10%. Confusing them is the <em>prosecutor's fallacy</em> in law, <em>base-rate neglect</em> in medicine and security, and the misreading of a $p$-value $\mathbb{P}(\text{data this extreme} \mid H_0)$ as $\mathbb{P}(H_0 \mid \text{data})$. Laboratories A and D quantify all three.
+            </div>
+        </section>
+
+        <!-- 9. BAYES THEOREM -->
+        <section class="panel" id="s9">
+            <h2>9. Bayes' Theorem: Derivation, Odds Form and Sequential Updating</h2>
+            <p>Writing the joint probability in the two possible orders, $\mathbb{P}(A \cap B) = \mathbb{P}(A \mid B)\mathbb{P}(B) = \mathbb{P}(B \mid A)\mathbb{P}(A)$, and dividing by $\mathbb{P}(B)$:</p>
+            <div class="theorem">
+                <span class="th-title">Theorem 9.1 &mdash; Bayes' Theorem (event form, partition $H_1, \dots, H_k$)</span>
+                $$\mathbb{P}(H_j \mid E) = \frac{\mathbb{P}(E \mid H_j)\,\mathbb{P}(H_j)}{\mathbb{P}(E)} = \frac{\mathbb{P}(E \mid H_j)\,\mathbb{P}(H_j)}{\sum_{i=1}^k \mathbb{P}(E \mid H_i)\,\mathbb{P}(H_i)} .$$
+            </div>
+            <div class="theorem">
+                <span class="th-title">Theorem 9.2 &mdash; Odds form (two hypotheses)</span>
+                $$\underbrace{\frac{\mathbb{P}(H_1 \mid E)}{\mathbb{P}(H_0 \mid E)}}_{\text{posterior odds}} = \underbrace{\frac{\mathbb{P}(E \mid H_1)}{\mathbb{P}(E \mid H_0)}}_{\text{likelihood ratio / Bayes factor}} \times \underbrace{\frac{\mathbb{P}(H_1)}{\mathbb{P}(H_0)}}_{\text{prior odds}} .$$
+                On the logarithmic scale, evidence is <strong>additive</strong>: $\log(\text{posterior odds}) = \log(\text{prior odds}) + \sum_i \log \mathrm{LR}_i$ for conditionally independent pieces of evidence. This is the "weight of evidence" of Turing and Good, the update rule of naive Bayes spam and phishing filters, and the reason why the evidence and the prior can be reported separately.
+            </div>
+            <div class="theorem">
+                <span class="th-title">Theorem 9.3 &mdash; Density form (parameter $\theta$, data $x$)</span>
+                $$\pi(\theta \mid x) = \frac{p(x \mid \theta)\,\pi(\theta)}{m(x)}, \qquad m(x) = \int_\Theta p(x \mid \theta)\,\pi(\theta)\,d\theta, \qquad\text{so}\qquad \underbrace{\pi(\theta \mid x)}_{\text{posterior}} \;\propto\; \underbrace{L(\theta; x)}_{\text{likelihood}} \times \underbrace{\pi(\theta)}_{\text{prior}} .$$
+                The <strong>marginal likelihood</strong> (evidence) $m(x)$ is the normalizing constant; it does not depend on $\theta$, so it is irrelevant for estimation within a model but central for comparing models (Bayes factors $B_{10} = m_1(x)/m_0(x)$).
+            </div>
+            <h3>Sequential updating and coherence</h3>
+            <p>If $x_1, x_2$ are conditionally independent given $\theta$,</p>
+            $$\pi(\theta \mid x_1, x_2) \;\propto\; p(x_2 \mid \theta)\,p(x_1 \mid \theta)\,\pi(\theta) \;\propto\; p(x_2 \mid \theta)\,\underbrace{\pi(\theta \mid x_1)}_{\text{yesterday's posterior}} .$$
+            <p>
+                <strong>Today's posterior is tomorrow's prior.</strong> Processing data one observation at a time, in batches, or all at once, and in any order, yields the same final posterior. This coherence is what makes Bayesian updating a natural model of learning, and it is the probabilistic analogue of Welford's streaming update from Homework 5: the posterior is a sufficient summary of everything learned so far. With exchangeable data, the posterior depends on the data only through a sufficient statistic (e.g. the number of successes $k$ in $n$ Bernoulli trials).
+            </p>
+            <h3>Why updating is central in Bayesian inference</h3>
+            <ul>
+                <li><strong>A single, unified output.</strong> The posterior distribution is the complete answer: point estimates (posterior mean, median, mode), interval estimates (credible intervals), probabilities of hypotheses $\mathbb{P}(\theta &gt; \theta_0 \mid x)$ and predictions $p(\tilde x \mid x) = \int p(\tilde x \mid \theta)\pi(\theta\mid x)\,d\theta$ are all derived from it.</li>
+                <li><strong>Direct probability statements about parameters.</strong> "Given the data, there is a 95% probability that $\theta \in [a,b]$" is a correct Bayesian statement and an incorrect frequentist one.</li>
+                <li><strong>Accumulation of evidence.</strong> Previous studies, expert knowledge and physical constraints enter formally through the prior instead of informally through the analyst's judgement.</li>
+                <li><strong>Decision theory.</strong> Bayes actions minimize posterior expected loss; by Wald's complete class theorem, essentially all admissible decision rules are Bayes rules or limits of them.</li>
+            </ul>
+        </section>
+
+        <!-- 10. THREE COMPONENTS -->
+        <section class="panel" id="s10">
+            <h2>10. Prior, Likelihood and Posterior: The Three Components</h2>
+            <div class="table-scroll-container">
+                <table class="comparison-table" style="min-width:860px;">
+                    <thead><tr><th>Aspect</th><th>Prior $\pi(\theta)$</th><th>Likelihood $L(\theta; x) = p(x\mid\theta)$</th><th>Posterior $\pi(\theta \mid x)$</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Represents</strong></td><td>Knowledge about $\theta$ <em>before</em> seeing the data</td><td>Information about $\theta$ contained in the data, through the model</td><td>Knowledge about $\theta$ <em>after</em> seeing the data</td></tr>
+                        <tr><td><strong>Mathematical object</strong></td><td>Probability distribution on $\Theta$ (proper or improper)</td><td>Non-negative function of $\theta$; not a distribution; defined up to a constant</td><td>Probability distribution on $\Theta$ (must be proper)</td></tr>
+                        <tr><td><strong>Source</strong></td><td>Previous studies, expert elicitation, physical constraints, invariance or reference arguments</td><td>The sampling model, i.e. the probability mechanism assumed to generate the data</td><td>Bayes' Theorem: product of the other two, normalized</td></tr>
+                        <tr><td><strong>Role</strong></td><td>Regularization, incorporation of external information, identification of weakly identified parameters</td><td>Drives the update; dominates as $n$ grows (it is a product of $n$ factors)</td><td>Basis of all inference: estimation, intervals, tests, prediction, decisions</td></tr>
+                        <tr><td><strong>Behaviour as $n \to \infty$</strong></td><td>Fixed: its relative influence vanishes</td><td>Concentrates around $\hat\theta_n$ with width $\propto 1/\sqrt{n}$</td><td>Concentrates around $\theta_0$; asymptotically $\mathcal{N}(\hat\theta_n, (nI)^{-1})$</td></tr>
+                        <tr><td><strong>Main risk</strong></td><td>Subjectivity; excessive confidence; zero mass on the truth (Cromwell's rule)</td><td>Model misspecification (wrong distributional form, ignored dependence)</td><td>Inherits both; computationally intractable normalizing constant in complex models</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="stat-callout">
+                <h4 style="color:#1e8449;">Posterior as a precision-weighted compromise</h4>
+                In conjugate models the posterior mean is an explicit weighted average of the prior mean and the data-based estimate, with weights proportional to the information each carries. For Beta&ndash;Binomial ($\theta \sim \text{Beta}(a,b)$, $k$ successes in $n$ trials):
+                $$\theta \mid k \sim \text{Beta}(a + k,\; b + n - k), \qquad \mathbb{E}[\theta \mid k] = \underbrace{\frac{a+b}{a+b+n}}_{w}\cdot\frac{a}{a+b} + \underbrace{\frac{n}{a+b+n}}_{1-w}\cdot\frac{k}{n} .$$
+                The prior acts like $a + b$ pseudo-observations ($a$ successes and $b$ failures). For Normal&ndash;Normal with known $\sigma$ ($\theta \sim \mathcal{N}(\mu_0, \tau_0^2)$, $\bar x$ from $n$ observations):
+                $$\frac{1}{\tau_n^2} = \frac{1}{\tau_0^2} + \frac{n}{\sigma^2}, \qquad \mu_n = \tau_n^2\Big(\frac{\mu_0}{\tau_0^2} + \frac{n\bar x}{\sigma^2}\Big).$$
+                Precisions add, exactly like the information from independent observations adds: the posterior standard deviation shrinks as $\tau_n \approx \sigma/\sqrt{n}$, the same $\sqrt{n}$ law of Part I.
+            </div>
+        </section>
+
+        <!-- 11. LAB A -->
+        <section class="panel" id="s11">
+            <h2>11. Laboratory A: Base Rates and Diagnostic Evidence</h2>
+            <p>
+                A detector (intrusion detection system, malware scanner, medical screening test) is characterized by its <strong>sensitivity</strong> $\mathbb{P}(+ \mid D)$ and <strong>specificity</strong> $\mathbb{P}(- \mid \bar D)$, both of which are likelihoods. The quantity of interest for the analyst is the posterior $\mathbb{P}(D \mid +)$, the positive predictive value (PPV), and it depends critically on the prior $\mathbb{P}(D)$, the <strong>base rate</strong>:
+            </p>
+            $$\text{PPV} = \mathbb{P}(D \mid +) = \frac{\text{Se}\cdot\pi}{\text{Se}\cdot\pi + (1-\text{Sp})(1-\pi)}, \qquad \text{NPV} = \mathbb{P}(\bar D \mid -) = \frac{\text{Sp}\,(1-\pi)}{\text{Sp}\,(1-\pi) + (1-\text{Se})\,\pi} .$$
+            <div class="controls-grid">
+                <div class="control-group">
+                    <label for="dx-preset">Scenario (illustrative values):</label>
+                    <select id="dx-preset">
+                        <option value="ids" selected>Network IDS: rare malicious sessions</option>
+                        <option value="screen">Population cancer screening</option>
+                        <option value="sandbox">Malware sandbox: pre-filtered samples</option>
+                        <option value="phish">Phishing filter: corporate mailbox</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="dx-prev">Prior / base rate π: <span id="dx-prev-val" class="val-tag">0.0010</span></label>
+                    <input type="range" id="dx-prev" min="-4" max="-0.3" step="0.01" value="-3">
+                    <small>logarithmic slider from 0.0001 to 0.5</small>
+                </div>
+                <div class="control-group">
+                    <label for="dx-sens">Sensitivity Se = P(+ | D): <span id="dx-sens-val" class="val-tag">0.990</span></label>
+                    <input type="range" id="dx-sens" min="0.5" max="0.999" step="0.001" value="0.99">
+                </div>
+                <div class="control-group">
+                    <label for="dx-spec">Specificity Sp = P(− | not D): <span id="dx-spec-val" class="val-tag">0.990</span></label>
+                    <input type="range" id="dx-spec" min="0.5" max="0.9999" step="0.0001" value="0.99">
+                </div>
+            </div>
+            <div class="control-group">
+                <label for="dx-seq">Sequence of independent test outcomes (use + and −, e.g. "+ + − +"):</label>
+                <input type="text" id="dx-seq" value="+ +">
+                <small>Each result multiplies the odds by LR+ = Se/(1 − Sp) or LR− = (1 − Se)/Sp, assuming conditional independence of the tests given the true state.</small>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card" style="border-top:3px solid #c0392b;"><div class="metric-label">PPV = P(D | +)</div><div id="dx-ppv" class="metric-val">-</div><small>posterior after one positive</small></div>
+                <div class="metric-card" style="border-top:3px solid #27ae60;"><div class="metric-label">NPV = P(not D | −)</div><div id="dx-npv" class="metric-val">-</div><small>posterior after one negative</small></div>
+                <div class="metric-card" style="border-top:3px solid #8e44ad;"><div class="metric-label">LR+ / LR−</div><div id="dx-lr" class="metric-val">-</div><small>Bayes factors of the outcomes</small></div>
+                <div class="metric-card" style="border-top:3px solid #2980b9;"><div class="metric-label">False alarms per true alarm</div><div id="dx-fa" class="metric-val">-</div><small>FP / TP (alert fatigue)</small></div>
+                <div class="metric-card" style="border-top:3px solid #2c3e50;"><div class="metric-label">Posterior after sequence</div><div id="dx-seqpost" class="metric-val">-</div><small id="dx-seqdesc">-</small></div>
+            </div>
+            <div class="layout-grid">
+                <div>
+                    <h4 class="plot-title">Natural-frequency tree (per 100,000 cases)</h4>
+                    <p class="plot-caption">The same Bayes computation expressed as counts, which removes most reasoning errors.</p>
+                    <canvas id="dx-tree" class="plot" width="520" height="330" data-ratio="0.64"></canvas>
+                </div>
+                <div>
+                    <h4 class="plot-title">PPV and NPV as functions of the prior π</h4>
+                    <p class="plot-caption">Same detector, different populations. Logarithmic π-axis; the dot marks the current scenario.</p>
+                    <canvas id="dx-ppv-plot" class="plot" width="520" height="330" data-ratio="0.64"></canvas>
+                </div>
+            </div>
+            <h4 style="color:#2c3e50;">Sequential updating table (log-odds are additive)</h4>
+            <div class="table-scroll-container"><div id="dx-seq-table"></div></div>
+            <div id="dx-interpret" class="interp stat-callout"></div>
+        </section>
+
+        <!-- 12. LAB B -->
+        <section class="panel" id="s12">
+            <h2>12. Laboratory B: Beta&ndash;Binomial Updating and Prior Sensitivity</h2>
+            <p>
+                Unknown proportion $\theta \in (0,1)$, e.g. the probability that an employee clicks on a simulated phishing e-mail. Data: $k$ clicks in $n$ independent e-mails, so the likelihood is $L(\theta; k) \propto \theta^{k}(1-\theta)^{n-k}$. The posterior is computed on a 4,001-point grid, which handles conjugate, mixture and truncated priors with the same code; for Beta priors it coincides with the exact $\text{Beta}(a + k, b + n - k)$.
+            </p>
+            <div class="layout-grid">
+                <div>
+                    <div class="control-group">
+                        <label for="bb-prior">Prior distribution:</label>
+                        <select id="bb-prior">
+                            <option value="unif" selected>Uniform: Beta(1, 1)</option>
+                            <option value="jeff">Jeffreys: Beta(0.5, 0.5)</option>
+                            <option value="weak">Weakly informative: Beta(2, 2)</option>
+                            <option value="hist">Informative (historical campaigns): Beta(6, 24)</option>
+                            <option value="skept">Strong, centred at 0.5: Beta(50, 50)</option>
+                            <option value="mix">Bimodal mixture: 0.5 Beta(2, 18) + 0.5 Beta(18, 2)</option>
+                            <option value="trunc">Truncated uniform on [0.4, 1] (zero prior mass below 0.4)</option>
+                            <option value="custom">Custom Beta(a, b)</option>
+                        </select>
+                    </div>
+                    <div class="controls-grid" id="bb-ab-group">
+                        <div class="control-group"><label for="bb-a">a (prior successes):</label><input type="number" id="bb-a" value="1" min="0.05" step="0.05"></div>
+                        <div class="control-group"><label for="bb-b">b (prior failures):</label><input type="number" id="bb-b" value="1" min="0.05" step="0.05"></div>
+                    </div>
+                    <div class="controls-grid">
+                        <div class="control-group"><label for="bb-n">Trials n:</label><input type="number" id="bb-n" value="20" min="0" max="100000" step="1"></div>
+                        <div class="control-group"><label for="bb-k">Successes k:</label><input type="number" id="bb-k" value="6" min="0" step="1"></div>
+                        <div class="control-group"><label for="bb-thr">Threshold θ₀ for P(θ &gt; θ₀ | data):</label><input type="number" id="bb-thr" value="0.25" min="0" max="1" step="0.01"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="control-group">
+                        <label for="bb-true">True θ for simulated data: <span id="bb-true-val" class="val-tag">0.25</span></label>
+                        <input type="range" id="bb-true" min="0.01" max="0.99" step="0.01" value="0.25">
+                    </div>
+                    <div class="control-group">
+                        <label for="bb-target">Stream up to n = <span id="bb-target-val" class="val-tag">500</span></label>
+                        <input type="range" id="bb-target" min="20" max="2000" step="20" value="500">
+                    </div>
+                    <div class="btn-row">
+                        <button id="bb-stream" class="btn-success">Stream observations</button>
+                        <button id="bb-step" class="btn-secondary">+1 observation</button>
+                        <button id="bb-reset" class="btn-secondary">Reset to n = 0</button>
+                    </div>
+                    <p class="muted" style="font-size:0.83rem;" id="bb-data-note">Data entered as a summary (n, k). Because (n, k) is sufficient, the posterior does not depend on the order of the observations.</p>
+                </div>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card" style="border-top:3px solid #2980b9;"><div class="metric-label">Posterior mean</div><div id="bb-mean" class="metric-val">-</div><small id="bb-weight">-</small></div>
+                <div class="metric-card" style="border-top:3px solid #2c3e50;"><div class="metric-label">MAP / median</div><div id="bb-map" class="metric-val">-</div><small>mode / 50% quantile</small></div>
+                <div class="metric-card" style="border-top:3px solid #8e44ad;"><div class="metric-label">95% equal-tailed CrI</div><div id="bb-cri" class="metric-val">-</div><small id="bb-hpd">HPD: -</small></div>
+                <div class="metric-card" style="border-top:3px solid #c0392b;"><div class="metric-label">P(θ &gt; θ₀ | data)</div><div id="bb-ptheta" class="metric-val">-</div><small id="bb-ptheta-prior">prior: -</small></div>
+                <div class="metric-card" style="border-top:3px solid #16a085;"><div class="metric-label">MLE k/n &amp; Wilson 95% CI</div><div id="bb-mle" class="metric-val">-</div><small id="bb-wilson">-</small></div>
+                <div class="metric-card" style="border-top:3px solid #e67e22;"><div class="metric-label">√n · posterior sd</div><div id="bb-bvm" class="metric-val">-</div><small id="bb-bvm-th">BvM: √(θ̂(1 − θ̂))</small></div>
+            </div>
+
+            <div class="layout-grid">
+                <div>
+                    <h4 class="plot-title">Prior, normalized likelihood and posterior</h4>
+                    <p class="plot-caption">Grey dashed: prior. Orange: likelihood rescaled to unit area. Blue: posterior, shaded 95% CrI. Green line: true θ (streaming mode).</p>
+                    <canvas id="bb-plot" class="plot" width="520" height="330" data-ratio="0.64"></canvas>
+                </div>
+                <div>
+                    <h4 class="plot-title">Posterior learning curve: mean and 95% CrI vs. n</h4>
+                    <p class="plot-caption">The interval width shrinks like 1/√n (Bernstein–von Mises). Logarithmic n-axis.</p>
+                    <canvas id="bb-funnel" class="plot" width="520" height="330" data-ratio="0.64"></canvas>
+                </div>
+            </div>
+
+            <h4 style="color:#2c3e50;">Prior sensitivity analysis on the current data</h4>
+            <p style="font-size:0.92rem;">The same data analysed under seven reference priors (eight when a custom prior is selected). When the rows agree, conclusions are robust; when they disagree, the prior matters and must be justified explicitly.</p>
+            <div class="table-scroll-container"><div id="bb-sens"></div></div>
+            <div id="bb-interpret" class="interp stat-callout"></div>
+        </section>
+
+        <!-- 13. LAB C -->
+        <section class="panel" id="s13">
+            <h2>13. Laboratory C: Normal&ndash;Normal Model, Shrinkage and Prior&ndash;Data Conflict</h2>
+            <p>
+                Mean time to detect an intrusion $\theta$ (hours) in a security operations centre. Each incident's detection time is modelled as $X_i \mid \theta \sim \mathcal{N}(\theta, \sigma^2)$ with $\sigma$ known; industry reports supply the prior $\theta \sim \mathcal{N}(\mu_0, \tau_0^2)$. The likelihood of $n$ observations depends on the data only through $\bar x$: $L(\theta) \propto \exp\{-n(\theta - \bar x)^2/(2\sigma^2)\}$. The prior is worth $n_0 = \sigma^2/\tau_0^2$ observations.
+            </p>
+            <div class="controls-grid">
+                <div class="control-group"><label for="nn-mu0">Prior mean μ₀: <span id="nn-mu0-val" class="val-tag">24</span></label><input type="range" id="nn-mu0" min="0" max="60" step="0.5" value="24"></div>
+                <div class="control-group"><label for="nn-tau0">Prior sd τ₀: <span id="nn-tau0-val" class="val-tag">4</span></label><input type="range" id="nn-tau0" min="0.5" max="30" step="0.5" value="4"></div>
+                <div class="control-group"><label for="nn-sigma">Data sd σ: <span id="nn-sigma-val" class="val-tag">8</span></label><input type="range" id="nn-sigma" min="1" max="30" step="0.5" value="8"></div>
+                <div class="control-group"><label for="nn-n">Sample size n: <span id="nn-n-val" class="val-tag">5</span></label><input type="range" id="nn-n" min="0" max="200" step="1" value="5"></div>
+                <div class="control-group"><label for="nn-xbar">Sample mean x̄: <span id="nn-xbar-val" class="val-tag">15</span></label><input type="range" id="nn-xbar" min="0" max="60" step="0.5" value="15"></div>
+            </div>
+            <div class="metrics-grid">
+                <div class="metric-card" style="border-top:3px solid #2980b9;"><div class="metric-label">Posterior mean μₙ</div><div id="nn-mun" class="metric-val">-</div><small id="nn-w">-</small></div>
+                <div class="metric-card" style="border-top:3px solid #2c3e50;"><div class="metric-label">Posterior sd τₙ</div><div id="nn-taun" class="metric-val">-</div><small id="nn-n0">-</small></div>
+                <div class="metric-card" style="border-top:3px solid #8e44ad;"><div class="metric-label">95% credible interval</div><div id="nn-cri" class="metric-val">-</div><small>μₙ ± 1.96 τₙ</small></div>
+                <div class="metric-card" style="border-top:3px solid #16a085;"><div class="metric-label">95% confidence interval</div><div id="nn-ci" class="metric-val">-</div><small>x̄ ± 1.96 σ/√n</small></div>
+                <div class="metric-card" style="border-top:3px solid #c0392b;"><div class="metric-label">Prior–data conflict</div><div id="nn-conf" class="metric-val">-</div><small>prior-predictive p-value of x̄</small></div>
+            </div>
+            <div class="layout-grid">
+                <div>
+                    <h4 class="plot-title">Prior, likelihood and posterior densities</h4>
+                    <p class="plot-caption">The posterior always lies between prior and likelihood and is narrower than both.</p>
+                    <canvas id="nn-plot" class="plot" width="520" height="320" data-ratio="0.62"></canvas>
+                </div>
+                <div>
+                    <h4 class="plot-title">Shrinkage path: posterior mean and 95% CrI as n grows</h4>
+                    <p class="plot-caption">With x̄ held fixed, the posterior travels from the prior mean to x̄ and narrows like σ/√(n₀ + n).</p>
+                    <canvas id="nn-path" class="plot" width="520" height="320" data-ratio="0.62"></canvas>
+                </div>
+            </div>
+            <div id="nn-interpret" class="interp stat-callout"></div>
+        </section>
+
+        <!-- 14. LAB D -->
+        <section class="panel" id="s14">
+            <h2>14. Laboratory D: $p$-Values vs. Bayes Factors (the Jeffreys&ndash;Lindley Paradox)</h2>
+            <p>
+                The influence of the prior is most dramatic in hypothesis testing. Test $H_0: \theta = 1/2$ (a fair process, e.g. a random-number generator or a balanced classifier) against $H_1: \theta \neq 1/2$ with prior $\theta \mid H_1 \sim \text{Beta}(a, a)$, from $k$ successes in $n$ trials. Hold the standardized evidence $z = (k - n/2)/(\sqrt{n}/2)$ fixed, so that the two-sided $p$-value is the same for every $n$, and let $n$ grow. The exact Bayes factor is
+            </p>
+            $$B_{01} = \frac{m_0(k)}{m_1(k)} = \frac{\binom{n}{k}2^{-n}}{\binom{n}{k}B(k+a,\,n-k+a)/B(a,a)} = \frac{B(a,a)}{2^{n}\,B(k+a,\,n-k+a)} \;\approx\; \sqrt{\frac{2n}{\pi}}\;\frac{e^{-z^2/2}}{\pi_1(1/2)}, \qquad \pi_1(1/2) = \frac{2^{2-2a}}{B(a,a)} .$$
+            <p>
+                The approximation (Laplace's method) exposes a factor $\sqrt{n}$, the <strong>Occam factor</strong>: the width of the likelihood ($\propto 1/\sqrt n$) relative to the width of the prior under $H_1$. A fixed $z$ becomes ever more compatible with $H_0$ relative to a diffuse alternative, so $\mathbb{P}(H_0 \mid \text{data}) \to 1$ while the $p$-value stays at, say, 0.05.
+            </p>
+            <div class="controls-grid">
+                <div class="control-group"><label for="lp-z">Fixed z-score: <span id="lp-z-val" class="val-tag">2.00</span></label><input type="range" id="lp-z" min="1" max="4" step="0.05" value="2"></div>
+                <div class="control-group"><label for="lp-a">Prior under H₁: Beta(a, a), a = <span id="lp-a-val" class="val-tag">1.0</span></label><input type="range" id="lp-a" min="0.5" max="20" step="0.5" value="1"></div>
+                <div class="control-group"><label for="lp-pi0">Prior probability P(H₀): <span id="lp-pi0-val" class="val-tag">0.50</span></label><input type="range" id="lp-pi0" min="0.05" max="0.95" step="0.05" value="0.5"></div>
+            </div>
+            <div class="layout-grid">
+                <div>
+                    <h4 class="plot-title">Two-sided p-value vs. posterior P(H₀ | data)</h4>
+                    <p class="plot-caption">Logarithmic n-axis from 10 to 10⁷. Same z, opposite conclusions for large n.</p>
+                    <canvas id="lp-plot" class="plot" width="520" height="320" data-ratio="0.62"></canvas>
+                </div>
+                <div class="table-scroll-container" style="margin-top:2.4rem;"><div id="lp-table"></div></div>
+            </div>
+            <div id="lp-interpret" class="interp alert-callout"></div>
+        </section>
+
+        <!-- 15. CATALOGUE -->
+        <section class="panel" id="s15">
+            <h2>15. Priors and Likelihoods in Practice: Applications, Advantages, Limitations</h2>
+            <h3>15.1 Types of prior distributions</h3>
+            <div class="table-scroll-container">
+                <table class="comparison-table" style="min-width:900px;">
+                    <thead><tr><th>Prior type</th><th>Example</th><th>Advantages</th><th>Limitations</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Informative</strong></td><td>$\theta \sim \text{Beta}(6, 24)$ from past phishing campaigns; $\mathcal{N}(24, 4^2)$ from industry reports</td><td>Uses genuine external knowledge; large gains in precision with small samples; essential for rare events</td><td>Must be defended; if wrong it biases results until $n$ is large; risk of double-counting data</td></tr>
+                        <tr><td><strong>Weakly informative</strong></td><td>$\text{Beta}(2,2)$; $\mathcal{N}(0, 2.5^2)$ on logistic coefficients</td><td>Rules out absurd values, stabilizes estimation (separation in logistic regression), regularizes like ridge</td><td>"Weak" is scale-dependent; still a modelling choice</td></tr>
+                        <tr><td><strong>Flat / uniform</strong></td><td>$\text{Beta}(1,1)$ (Bayes&ndash;Laplace)</td><td>Simple; posterior mode equals the MLE; Laplace's rule of succession $(k+1)/(n+2)$</td><td>Not invariant: uniform on $\theta$ is not uniform on $\log\frac{\theta}{1-\theta}$; flat on unbounded spaces is improper</td></tr>
+                        <tr><td><strong>Jeffreys / reference</strong></td><td>$\pi(\theta) \propto \sqrt{I(\theta)}$; Bernoulli: $\text{Beta}(\tfrac12, \tfrac12)$; Normal scale: $\pi(\sigma) \propto 1/\sigma$</td><td>Invariant under reparametrization; "objective"; excellent frequentist coverage of credible intervals</td><td>Often improper; can be problematic in multiparameter models; unusable for Bayes factors (arbitrary constants)</td></tr>
+                        <tr><td><strong>Conjugate</strong></td><td>Beta&ndash;Binomial, Gamma&ndash;Poisson, Normal&ndash;Normal, Dirichlet&ndash;Multinomial</td><td>Closed-form posterior; interpretable as pseudo-data; sequential updating by parameter arithmetic</td><td>Chosen for convenience, not realism; thin tails can resist conflicting data</td></tr>
+                        <tr><td><strong>Mixture / robust</strong></td><td>$0.5\,\text{Beta}(2,18) + 0.5\,\text{Beta}(18,2)$; heavy-tailed Student-$t$ or Cauchy priors</td><td>Represents competing expert opinions; heavy tails let the data override the prior when they conflict</td><td>Multimodal posteriors; harder summaries (HPD sets can be disconnected)</td></tr>
+                        <tr><td><strong>Hierarchical / empirical Bayes</strong></td><td>$\theta_j \sim \text{Beta}(\alpha, \beta)$ across departments, with $(\alpha, \beta)$ learned from all departments</td><td>Partial pooling: small groups borrow strength from large ones (James&ndash;Stein shrinkage)</td><td>More complex computation (MCMC); empirical Bayes understates uncertainty in the hyperparameters</td></tr>
+                        <tr><td><strong>Truncated / constrained</strong></td><td>Uniform on $[0.4, 1]$; positivity constraints</td><td>Encodes hard physical or logical constraints</td><td><strong>Cromwell's rule</strong>: if $\pi(\theta_0) = 0$ then $\pi(\theta_0 \mid x) = 0$ for every data set, so no evidence can ever recover the excluded value (see Laboratory B)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <h3>15.2 Examples of likelihood functions</h3>
+            <div class="table-scroll-container">
+                <table class="comparison-table" style="min-width:860px;">
+                    <thead><tr><th>Data</th><th>Model</th><th>Likelihood $L(\theta; x)$</th><th>Typical conjugate prior</th><th>Application</th></tr></thead>
+                    <tbody>
+                        <tr><td>Successes in $n$ trials</td><td>Binomial$(n,\theta)$</td><td>$\theta^{k}(1-\theta)^{n-k}$</td><td>Beta</td><td>Click and conversion rates, vulnerability exploitation probability, A/B testing</td></tr>
+                        <tr><td>Event counts in time $t$</td><td>Poisson$(\lambda t)$</td><td>$\lambda^{\sum x_i}e^{-n\lambda t}$</td><td>Gamma</td><td>Number of alerts per hour, failures, insurance claims</td></tr>
+                        <tr><td>Waiting times</td><td>Exponential$(\lambda)$</td><td>$\lambda^n e^{-\lambda\sum x_i}$</td><td>Gamma</td><td>Time between attacks, reliability, survival analysis</td></tr>
+                        <tr><td>Continuous measurements</td><td>$\mathcal{N}(\mu, \sigma^2)$</td><td>$\exp\{-\sum(x_i - \mu)^2/(2\sigma^2)\}$</td><td>Normal (for $\mu$), Inverse-Gamma (for $\sigma^2$)</td><td>Detection times, sensor calibration, measurement error</td></tr>
+                        <tr><td>Categorical counts</td><td>Multinomial$(n, \mathbf p)$</td><td>$\prod_j p_j^{n_j}$</td><td>Dirichlet</td><td>Attack-vector frequencies, naive Bayes text classifiers, language models</td></tr>
+                        <tr><td>Binary outcome with covariates</td><td>Logistic regression</td><td>$\prod_i \sigma(\mathbf{x}_i^\top\boldsymbol\beta)^{y_i}(1-\sigma(\mathbf{x}_i^\top\boldsymbol\beta))^{1-y_i}$</td><td>none (Normal prior, MCMC or Laplace approximation)</td><td>Fraud and intrusion scoring, credit risk, clinical prediction</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>15.3 Influence of the prior on statistical conclusions</h3>
+            <div class="layout-grid">
+                <div class="stat-callout" style="margin:0;">
+                    <h4 style="color:#1e8449;">Advantages of the Bayesian approach</h4>
+                    <ul style="margin-bottom:0;">
+                        <li>Direct probability statements about parameters and hypotheses.</li>
+                        <li>Coherent sequential learning; no penalty for interim looks at the data (inference obeys the likelihood principle).</li>
+                        <li>Formal use of prior information; regularization of small-sample and weakly identified problems.</li>
+                        <li>Natural treatment of nuisance parameters (integrate them out) and of prediction (posterior predictive).</li>
+                        <li>Hierarchical models for partial pooling; full uncertainty propagation through complex models.</li>
+                    </ul>
+                </div>
+                <div class="danger-callout" style="margin:0;">
+                    <h4 style="color:#922b21;">Limitations and risks</h4>
+                    <ul style="margin-bottom:0;">
+                        <li>Subjectivity: two analysts with different priors reach different conclusions on small data sets (Laboratory B sensitivity table).</li>
+                        <li>Prior sensitivity of Bayes factors does <em>not</em> vanish with $n$ (Laboratory D): diffuse priors under $H_1$ favour $H_0$ arbitrarily.</li>
+                        <li>Cromwell's rule: zero prior mass can never be revised.</li>
+                        <li>Computation: the evidence $m(x)$ is a high-dimensional integral; MCMC requires convergence diagnostics.</li>
+                        <li>Misspecified likelihoods yield confidently wrong posteriors that concentrate on the "least wrong" parameter (Kullback&ndash;Leibler projection).</li>
+                    </ul>
+                </div>
+            </div>
+            <p style="margin-top:1.2rem;">
+                The general pattern is: <strong>for estimation, the prior's influence vanishes at rate $1/n$</strong> (the weight $w = n_0/(n_0 + n)$ in conjugate models), so with large samples Bayesian and frequentist point and interval estimates agree. <strong>For testing point hypotheses, it does not vanish</strong>, because the Bayes factor depends on the prior density at the tested value through the Occam factor. With small samples, rare events, or many parameters, the prior is a substantive part of the model and must be reported, justified and stress-tested with a sensitivity analysis.
+            </p>
+        </section>
+
+        <!-- 16. BRIDGE -->
+        <section class="panel" id="s16">
+            <h2>16. Bayesian vs. Frequentist Inference, and the Bridge Between the Two Parts</h2>
+            <div class="table-scroll-container">
+                <table class="comparison-table" style="min-width:820px;">
+                    <thead><tr><th>Aspect</th><th>Frequentist</th><th>Bayesian</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Meaning of probability</strong></td><td>Long-run relative frequency (justified by the strong LLN)</td><td>Degree of belief, coherent under Dutch-book arguments (de Finetti, Savage)</td></tr>
+                        <tr><td><strong>Parameter $\theta$</strong></td><td>Fixed, unknown constant</td><td>Random quantity with a distribution</td></tr>
+                        <tr><td><strong>What is random</strong></td><td>The data, through hypothetical repetitions</td><td>The parameter, given the data actually observed</td></tr>
+                        <tr><td><strong>Interval</strong></td><td>Confidence interval: 95% of intervals from repeated samples contain $\theta$</td><td>Credible interval: $\mathbb{P}(\theta \in I \mid x) = 0.95$</td></tr>
+                        <tr><td><strong>Testing</strong></td><td>$p$-value $= \mathbb{P}(T \ge t_{\text{obs}} \mid H_0)$</td><td>Posterior probability $\mathbb{P}(H_0 \mid x)$, Bayes factor</td></tr>
+                        <tr><td><strong>Asymptotic tools</strong></td><td>LLN, CLT, Slutsky, Delta method (Part I)</td><td>Posterior consistency (Doob, Schwartz), Bernstein&ndash;von Mises</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="theorem">
+                <span class="th-title">Theorem 16.1 &mdash; Posterior consistency (Doob, 1949)</span>
+                For a well-specified identifiable model with i.i.d. data, $\pi(\cdot \mid X_{1:n})$ concentrates on the true $\theta_0$ <strong>almost surely</strong> for $\pi$-almost every $\theta_0$: for every neighbourhood $U$ of $\theta_0$, $\Pi(U \mid X_{1:n}) \to 1$ a.s. The proof is a martingale convergence argument ($\mathbb{E}[g(\theta) \mid X_{1:n}]$ is a Doob martingale), i.e. a strong-LLN type statement. The exceptional null set is exactly where Cromwell's rule bites: values excluded by the prior.
+            </div>
+            <div class="theorem">
+                <span class="th-title">Theorem 16.2 &mdash; Bernstein&ndash;von Mises</span>
+                Under regularity conditions (smooth likelihood, $\pi$ continuous and positive at $\theta_0$),
+                $$\Big\| \Pi(\cdot \mid X_{1:n}) - \mathcal{N}\big(\hat\theta_n,\, (n I(\theta_0))^{-1}\big) \Big\|_{TV} \xrightarrow{\mathbb{P}_{\theta_0}} 0 .$$
+                Hence $\sqrt{n}\,(\theta - \hat\theta_n) \mid X_{1:n} \approx \mathcal{N}(0, I(\theta_0)^{-1})$: the posterior has width of order $1/\sqrt{n}$, and Bayesian 95% credible intervals are asymptotically 95% frequentist confidence intervals. The quantity "$\sqrt{n}\cdot$ posterior sd" in Laboratory B converges to $\sqrt{\theta_0(1-\theta_0)} = I(\theta_0)^{-1/2}$.
+            </div>
+            <div class="stat-callout">
+                <h4 style="color:#1e8449;">Synthesis</h4>
+                The two assignments meet at a single fact: information from independent observations <strong>adds up linearly in $n$</strong> (variances of sums, Fisher information $nI(\theta)$, posterior precisions $1/\tau_0^2 + n/\sigma^2$, log-likelihood ratios), so uncertainty, measured as a standard deviation, <strong>shrinks like $1/\sqrt{n}$</strong>. The LLN guarantees that estimators and posteriors concentrate (a.s., in probability, in $L^2$); the CLT and Bernstein&ndash;von Mises describe the Gaussian shape of the residual uncertainty at scale $1/\sqrt{n}$ (in distribution); and Bayes' Theorem is the rule by which that information is accumulated. Independence is what makes information additive; when it fails, $n$ must be replaced by an effective sample size, and when tails are too heavy, by a different power of $n$.
+            </div>
+        </section>
+
+        <!-- 17. IMPLEMENTATION -->
+        <section class="panel" id="s17">
+            <h2>17. Implementation Architecture (Pure JavaScript)</h2>
+            <p>All computations run in the browser without external numerical libraries. Key components:</p>
+            <ul>
+                <li><strong>Random number generation:</strong> xoshiro128** generator, Box&ndash;Muller Normal variates, inverse-CDF samplers for Exponential, Pareto and Cauchy.</li>
+                <li><strong>Special functions:</strong> Lanczos $\log\Gamma$ ($g = 7$), regularized incomplete gamma $P(s,x)$ by series and Lentz continued fraction, Normal CDF to full double precision through $\operatorname{erf}(x) = P(\tfrac12, x^2)$, Acklam's inverse Normal CDF refined by one Halley step.</li>
+                <li><strong>Exact Berry&ndash;Esseen distances:</strong> binomial CDF evaluated at every atom (left and right limits) for lattice laws, Gamma CDF on a fine grid for the Exponential case.</li>
+                <li><strong>Bayesian engine:</strong> log-space grid posterior (4,001 nodes) with numerically stable normalization, equal-tailed quantiles by linear interpolation of the cumulative sum, HPD regions by level-set thresholding (supports disconnected regions).</li>
+                <li><strong>Plotting:</strong> a small HiDPI-aware canvas library supporting linear and logarithmic axes, bands, step functions and automatic tick generation; all plots redraw on resize.</li>
+            </ul>
+            <div class="code-box"><span class="c">// Streaming LLN diagnostics: O(m · n) time, O(n) memory</span>
+<span class="k">for</span> (<span class="k">let</span> r = 0; r &lt; m; r++) {
+    <span class="k">let</span> s = 0, lastExit = 0;
+    <span class="k">for</span> (<span class="k">let</span> i = 1; i &lt;= n; i++) {
+        s += dist.sample(rng);
+        <span class="k">const</span> dev = s / i - mu;
+        <span class="k">if</span> (Math.abs(dev) &gt; eps) { exceed[i]++; lastExit = i; }   <span class="c">// in-probability criterion</span>
+        sqErr[i] += dev * dev;                                       <span class="c">// mean-square criterion</span>
+    }
+    lastExitHist[lastExit]++;   <span class="c">// q_n = P(sup_{k&gt;=n} |dev_k| &gt; eps) = P(lastExit &gt;= n)</span>
+}
+
+<span class="c">// Exact Kolmogorov distance between the law of Z_n and Phi (lattice case)</span>
+<span class="k">function</span> <span class="f">binomialKS</span>(n, p) {
+    <span class="k">const</span> sd = Math.sqrt(n * p * (1 - p));
+    <span class="k">let</span> cdf = 0, D = 0;
+    <span class="k">for</span> (<span class="k">let</span> k = 0; k &lt;= n; k++) {
+        <span class="k">const</span> z = (k - n * p) / sd, Phi = <span class="f">normCdf</span>(z);
+        D = Math.max(D, Math.abs(cdf - Phi));           <span class="c">// left limit at the atom</span>
+        cdf += Math.exp(<span class="f">logBinomPmf</span>(k, n, p));
+        D = Math.max(D, Math.abs(cdf - Phi));           <span class="c">// right value at the atom</span>
+    }
+    <span class="k">return</span> D;
+}
+
+<span class="c">// Grid posterior: pi(theta | k) proportional to L(theta; k) * pi(theta), in log space</span>
+<span class="k">function</span> <span class="f">gridPosterior</span>(logPrior, n, k) {
+    <span class="k">const</span> logPost = theta.map((t, i) =&gt; logPrior[i] + k * Math.log(t) + (n - k) * Math.log(1 - t));
+    <span class="k">const</span> M = Math.max(...logPost.filter(Number.isFinite));
+    <span class="k">const</span> w = logPost.map(v =&gt; Number.isFinite(v) ? Math.exp(v - M) : 0);
+    <span class="k">const</span> Z = w.reduce((a, b) =&gt; a + b, 0) * dTheta;
+    <span class="k">return</span> w.map(v =&gt; v / Z);
+}</div>
+        </section>
+
+        <!-- REFERENCES -->
+        <section class="panel" id="refs">
+            <h2>References</h2>
+            <ol style="font-size:0.92rem;">
+                <li>P. Billingsley, <em>Probability and Measure</em>, 3rd ed., Wiley, 1995. Chapters 4, 5, 25, 27.</li>
+                <li>R. Durrett, <em>Probability: Theory and Examples</em>, 5th ed., Cambridge University Press, 2019. Chapters 2&ndash;3.</li>
+                <li>G. Casella, R. L. Berger, <em>Statistical Inference</em>, 2nd ed., Duxbury, 2002. Chapters 1, 5, 7, 10.</li>
+                <li>A. W. van der Vaart, <em>Asymptotic Statistics</em>, Cambridge University Press, 1998. Chapters 2, 3, 10 (Bernstein&ndash;von Mises).</li>
+                <li>A. Gelman, J. B. Carlin, H. S. Stern, D. B. Dunson, A. Vehtari, D. B. Rubin, <em>Bayesian Data Analysis</em>, 3rd ed., CRC Press, 2013. Chapters 1&ndash;5.</li>
+                <li>I. Shevtsova, "On the absolute constants in the Berry&ndash;Esseen type inequalities for identically distributed summands", arXiv:1111.6554, 2011.</li>
+                <li>N. Etemadi, "An elementary proof of the strong law of large numbers", <em>Z. Wahrscheinlichkeitstheorie verw. Gebiete</em> 55, 119&ndash;122, 1981.</li>
+                <li>D. V. Lindley, "A statistical paradox", <em>Biometrika</em> 44, 187&ndash;192, 1957.</li>
+                <li>G. Gigerenzer, U. Hoffrage, "How to improve Bayesian reasoning without instruction: frequency formats", <em>Psychological Review</em> 102, 684&ndash;704, 1995.</li>
+                <li>S. Axelsson, "The base-rate fallacy and the difficulty of intrusion detection", <em>ACM Transactions on Information and System Security</em> 3(3), 186&ndash;205, 2000.</li>
+            </ol>
+        </section>
+    </main>
+
+    <footer>
+        <p>Dario Pietrosanto (2055042) — Academic Cryptography &amp; Applied Statistics Repository &copy; 2026</p>
+    </footer>
+
+    <script src="script.js?v=1"></script>
+</body>
+</html>

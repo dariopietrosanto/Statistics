@@ -107,7 +107,6 @@
         .file-input { font-size: 0.85rem; max-width: 100%; }
         .metric-label { text-transform: none; font-size: 0.78rem; }
         .verdict .v-mode { text-transform: none; font-size: 0.8rem; }
-        .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0 1.5rem; }
     </style>
 </head>
 <body>
@@ -126,13 +125,13 @@
             <p>
                 Homework 7 asked whether two categorical variables are <em>associated</em> at all. This homework studies the most widely used quantitative measure of association between two numerical variables, the <strong>Pearson correlation coefficient</strong>, and its relationship with the most widely used predictive model, the <strong>least-squares regression line</strong>. The two concepts share the same raw material (means, variances and the covariance), but they answer different questions: correlation is a symmetric, unit-free measure of the strength of a <em>linear</em> association, while regression is an asymmetric rule for predicting one variable from the other. The bridge between them is exact and is proved here in several equivalent forms.
             </p>
-            <p>The assignment is addressed point by point, with formal statements, complete proofs and four interactive laboratories implemented in pure JavaScript:</p>
+            <p>The assignment is addressed point by point, with formal statements, complete proofs and two interactive laboratories implemented in pure JavaScript:</p>
             <ol>
-                <li><strong>The concept of correlation.</strong> Covariance and its properties, Pearson's $\rho$ and $r$, the bound $|\rho| \le 1$ (two proofs), affine invariance, the geometric interpretation $r = \cos\theta$ between centred data vectors, and the sampling distribution of $r$ (Laboratory A).</li>
-                <li><strong>Relationship with regression.</strong> In standardized units the regression slope <em>is</em> the correlation, $\hat z_y = r\, z_x$; consequences: $R^2 = r^2$, identical $t$-tests for the slope and for $\rho$, and regression toward the mean.</li>
-                <li><strong>Solving the regression problem for $a$ and $b$.</strong> The least-squares criterion $S(a,b) = \sum_i (y_i - a - b x_i)^2$ is minimized in closed form by three independent arguments (calculus with the second-order condition, completing the square, orthogonal projection), followed by the algebraic properties of the fit, the decomposition $SST = SSR + SSE$, and the sampling properties of $a$ and $b$. Laboratory C visualizes the loss surface and gradient descent.</li>
+                <li><strong>The concept of correlation.</strong> Covariance and its properties, Pearson's $\rho$ and $r$, the bound $|\rho| \le 1$ (two proofs) with the characterization of the equality case, affine invariance, the geometric interpretation $r = \cos\theta$ between centred data vectors, and what the coefficient does and does not measure. Laboratory A makes each of these facts visible on simulated data.</li>
+                <li><strong>Relationship with regression.</strong> Both are built from the same five summaries; in standardized units the regression slope <em>is</em> the correlation, $\hat z_y = r\, z_x$. Consequences: common sign, $R^2 = r^2$, regression toward the mean, and, in the population, the fact that the best linear predictor leaves exactly the fraction $1 - \rho^2$ of the variance of $Y$ unexplained.</li>
+                <li><strong>Solving the regression problem for $a$ and $b$.</strong> The least-squares criterion $S(a,b) = \sum_i (y_i - a - b x_i)^2$ is minimized in closed form by two independent arguments (normal equations with the second-order condition, and completing the square), read geometrically as an orthogonal projection, and followed by the algebraic properties of the fit and the decomposition $SST = SSR + SSE$.</li>
                 <li><strong>Both regression lines for any dataset, and $r$ as their geometric mean.</strong> Theorem: $b_{yx}\, b_{xy} = r^2$ with a common sign, hence $r = \operatorname{sgn}(b_{yx})\sqrt{b_{yx}\, b_{xy}}$. A worked example by hand, and Laboratory B, which accepts <em>any</em> dataset (typed, pasted, uploaded as CSV, generated or drawn by clicking), computes both lines with a full worksheet and verifies the identity to machine precision.</li>
-                <li><strong>Independence implies uncorrelation.</strong> Proofs in the discrete, continuous and general measure-theoretic settings; why the converse fails (five counterexamples), the intermediate notion of mean independence, and the two classical cases in which the converse does hold (jointly Gaussian and binary variables). Laboratory D shows that uncorrelated but dependent data even invalidate the usual test of $\rho = 0$.</li>
+                <li><strong>Independence implies uncorrelation.</strong> Proofs in the discrete, continuous and general measure-theoretic settings, and the characterization of independence as uncorrelation of all transformations. The converse is false, as three counterexamples show, but it does hold for jointly Gaussian variables.</li>
             </ol>
             <h4 style="color:#2c3e50; margin-bottom:0.3rem;">Contents</h4>
             <ul class="toc">
@@ -144,14 +143,10 @@
                 <li><a href="#s6">6. Properties of the Fitted Line</a></li>
                 <li><a href="#s7">7. Worked Example by Hand</a></li>
                 <li><a href="#s8">8. The Two Regression Lines</a></li>
-                <li><a href="#s9">9. Inference on $\beta$ and $\rho$</a></li>
-                <li><a href="#s10">10. Lab B: Regression on Any Dataset</a></li>
-                <li><a href="#s11">11. Lab C: Loss Surface &amp; Gradient Descent</a></li>
-                <li><a href="#s12">12. Independence Implies Uncorrelation</a></li>
-                <li><a href="#s13">13. The Converse Is False</a></li>
-                <li><a href="#s14">14. Lab D: Uncorrelated vs. Independent</a></li>
-                <li><a href="#s15">15. Pitfalls in Practice</a></li>
-                <li><a href="#s16">16. Implementation</a></li>
+                <li><a href="#s9">9. Lab B: Regression on Any Dataset</a></li>
+                <li><a href="#s10">10. Independence Implies Uncorrelation</a></li>
+                <li><a href="#s11">11. The Converse Is False</a></li>
+                <li><a href="#s12">12. Implementation</a></li>
                 <li><a href="#refs">References</a></li>
             </ul>
             <div class="info-callout">
@@ -210,19 +205,6 @@
             <p>
                 Given i.i.d. pairs $(x_i, y_i)$, the sample covariance is $s_{xy} = \frac{1}{n-1}\sum_{i=1}^n (x_i - \bar x)(y_i - \bar y) = \frac{S_{xy}}{n-1}$, with the equivalent raw-sum form $S_{xy} = \sum_i x_i y_i - n\,\bar x\,\bar y = \sum_i x_i y_i - \frac{1}{n}\big(\sum_i x_i\big)\big(\sum_i y_i\big)$.
             </p>
-            <div class="theorem">
-                <span class="th-title">Proposition 1.3 &mdash; Unbiasedness of $s_{xy}$</span>
-                If $(X_1, Y_1), \dots, (X_n, Y_n)$ are i.i.d. copies of $(X, Y)$ with finite second moments, then $\mathbb{E}[S_{XY}] = (n-1)\,\sigma_{XY}$, so $\mathbb{E}[s_{XY}] = \sigma_{XY}$.
-            </div>
-            <div class="proof">
-                <span class="pf-title">Proof.</span>
-                $\mathbb{E}[X_i Y_i] = \sigma_{XY} + \mu_X\mu_Y$. For the means, $\operatorname{Cov}(\bar X, \bar Y) = \frac{1}{n^2}\sum_i\sum_j \operatorname{Cov}(X_i, Y_j) = \frac{1}{n^2}\cdot n\,\sigma_{XY}$, because pairs with $i \ne j$ are independent and contribute zero (Theorem 12.3 below). Hence $\mathbb{E}[\bar X\bar Y] = \sigma_{XY}/n + \mu_X\mu_Y$ and
-                $\mathbb{E}[S_{XY}] = n(\sigma_{XY} + \mu_X\mu_Y) - n(\sigma_{XY}/n + \mu_X\mu_Y) = (n-1)\sigma_{XY}$. With $Y = X$ this is Bessel's correction for the variance (Homework 5). $\blacksquare$
-            </div>
-            <div class="alert-callout">
-                <h4 style="color:#d35400;">Numerical note</h4>
-                The raw-sum formula $\sum x_i y_i - n\bar x \bar y$ subtracts two large, nearly equal numbers whenever the means are large compared with the spread, and loses significant digits by catastrophic cancellation (the same phenomenon analysed with Welford's recurrences in Homework 5). All laboratories on this page use the two-pass formula: first the means, then the sums of centred products.
-            </div>
         </section>
 
         <!-- 2. CORRELATION -->
@@ -277,9 +259,9 @@
 
             <h4 style="color:#2c3e50;">What the coefficient measures, and what it does not</h4>
             <ul>
-                <li><strong>Only linear association.</strong> $\rho$ measures how well $Y$ can be approximated by an affine function of $X$ (made exact by Theorem 5.3: the best linear predictor leaves a mean squared error of $\sigma_Y^2(1 - \rho^2)$). A perfect but non-monotone relationship such as $Y = X^2$ with symmetric $X$ has $\rho = 0$ (Section 13).</li>
+                <li><strong>Only linear association.</strong> $\rho$ measures how well $Y$ can be approximated by an affine function of $X$ (made exact by Theorem 5.2: the best linear predictor leaves a mean squared error of $\sigma_Y^2(1 - \rho^2)$). A perfect but non-monotone relationship such as $Y = X^2$ with symmetric $X$ has $\rho = 0$ (Section 11).</li>
                 <li><strong>Not the slope.</strong> $r = 0.9$ with a nearly flat line and $r = 0.3$ with a steep line are both possible: correlation measures how tightly the points cluster around a line, not how steep the line is.</li>
-                <li><strong>Not causation.</strong> A correlation can be produced by a common cause, by selection, or by aggregation (Section 15 and the causal analysis of Homework 7).</li>
+                <li><strong>Not causation.</strong> A correlation can be produced by a common cause, by selection, or by aggregation (see the causal analysis of Homework 7).</li>
                 <li><strong>Sensitive to outliers.</strong> $r$ is built from means and squared deviations, so a single extreme point can create or destroy a correlation (Laboratory A, outlier option; Anscombe's quartet in Laboratory B).</li>
             </ul>
             <div class="table-scroll-container">
@@ -294,13 +276,6 @@
                 </table>
             </div>
             <p class="muted" style="font-size:0.88rem;">These labels are field-dependent conventions, not mathematical thresholds. The third column (justified in Section 6) is often more informative: $r = 0.5$ explains only a quarter of the variability of $Y$.</p>
-
-            <h4 style="color:#2c3e50;">Sampling behaviour of $r$</h4>
-            <ul>
-                <li><strong>Consistency.</strong> For i.i.d. pairs with finite second moments, $\bar x$, $S_{xx}/n$, $S_{yy}/n$ and $S_{xy}/n$ converge almost surely to their population counterparts (strong LLN, Homework 8), and $r$ is a continuous function of them; therefore $r \xrightarrow{a.s.} \rho$.</li>
-                <li><strong>Small bias.</strong> Under bivariate normality $\mathbb{E}[r] = \rho\left[1 - \frac{1 - \rho^2}{2n} + O(n^{-2})\right]$ (Olkin and Pratt, 1958): $r$ slightly underestimates $|\rho|$.</li>
-                <li><strong>Asymptotic normality.</strong> Under bivariate normality the Delta method gives $\sqrt{n}\,(r - \rho) \xrightarrow{d} \mathcal{N}\big(0, (1 - \rho^2)^2\big)$. The variance depends on $\rho$, which Fisher's transformation removes: $z = \operatorname{artanh}(r) = \tfrac12\ln\frac{1 + r}{1 - r}$ satisfies $z \approx \mathcal{N}\big(\operatorname{artanh}\rho,\; 1/(n-3)\big)$. This is the basis of the confidence interval for $\rho$ in Section 9.</li>
-            </ul>
         </section>
 
         <!-- 3. LAB A -->
@@ -347,10 +322,6 @@
                     <canvas id="ce-vector" class="plot" width="520" height="420" data-ratio="0.82"></canvas>
                 </div>
             </div>
-            <h4 class="plot-title">Sampling distribution of $r$ over 2,000 replications (same ρ, n and law)</h4>
-            <p class="plot-caption">Histogram of r across independent samples. Curve: density implied by Fisher's approximation z = artanh r ~ N(artanh ρ, 1/(n − 3)), exact in the limit for Normal data and approximate otherwise. Green line: ρ. Red line: the r of the sample shown above.</p>
-            <canvas id="ce-samp" class="plot" width="900" height="330" data-ratio="0.36"></canvas>
-            <div class="metrics-grid" id="ce-samp-metrics"></div>
             <div id="ce-interp" class="interp info-callout"></div>
         </section>
 
@@ -386,7 +357,6 @@
             <ul>
                 <li>$b_{yx}$, $b_{xy}$ and $r$ always have the same sign, and they vanish together.</li>
                 <li>The proportion of variance of $Y$ explained by the line is $R^2 = r^2$ (Corollary 6.3).</li>
-                <li>The $t$-test of $H_0 : \beta = 0$ and the $t$-test of $H_0 : \rho = 0$ give the same statistic (Theorem 9.1).</li>
                 <li><strong>Regression toward the mean.</strong> Since $|r| \le 1$, the prediction is never more extreme, in standard deviations, than the predictor: $|\hat z_y| = |r|\,|z_x| \le |z_x|$. Galton (1886) observed that children of very tall parents are, on average, tall but less extreme than their parents, and the same holds in the other direction: parents of very tall children are less extreme than their children. This is not a causal force but a consequence of $|r| &lt; 1$, and it is the reason there are two different regression lines (Section 8).</li>
             </ul>
         </section>
@@ -399,7 +369,7 @@
             </p>
             $$S(a, b) = \sum_{i=1}^n \big(y_i - a - b x_i\big)^2 .$$
             <p>
-                Squares rather than absolute values are used because $S$ is a smooth convex quadratic with a unique closed-form minimizer, because it is the maximum-likelihood criterion under Gaussian errors (Proposition 5.2), and because its solution is optimal among linear unbiased estimators (Theorem 6.4). Minimizing $\sum|e_i|$ (least absolute deviations) or a Huber loss gives more robust but less tractable fits.
+                Squares rather than absolute values are used because $S$ is a smooth, convex quadratic function of $(a, b)$, so its minimizer can be found exactly and in closed form; minimizing $\sum|e_i|$ (least absolute deviations) gives fits that are more robust to outliers but have no closed-form solution.
             </p>
             <div class="theorem">
                 <span class="th-title">Theorem 5.1 &mdash; Least-squares solution</span>
@@ -436,23 +406,15 @@
                 The last term does not depend on $(a, b)$. The first two are non-negative and both vanish if and only if $b = S_{xy}/S_{xx}$ and $a = \bar y - b\bar x$. Hence this is the unique minimizer, and $S_{\min} = S_{yy} - S_{xy}^2/S_{xx} = S_{yy}\big(1 - \frac{S_{xy}^2}{S_{xx}S_{yy}}\big) = S_{yy}(1 - r^2)$. $\blacksquare$
             </div>
 
-            <div class="proof">
-                <span class="pf-title">Proof C (orthogonal projection).</span>
-                Let $\mathbf{y} \in \mathbb{R}^n$ be the response vector and $\mathbf{X} = [\mathbf{1}, \mathbf{x}]$ the $n \times 2$ design matrix, so $S(a,b) = \|\mathbf{y} - \mathbf{X}\boldsymbol\beta\|^2$ with $\boldsymbol\beta = (a, b)^\top$. Minimizing a Euclidean distance from $\mathbf{y}$ to the plane $\operatorname{col}(\mathbf{X}) = \operatorname{span}\{\mathbf{1}, \mathbf{x}\}$ means finding the orthogonal projection $\hat{\mathbf{y}} = \mathbf{X}\hat{\boldsymbol\beta}$, characterized by the residual being orthogonal to the plane: $\mathbf{X}^\top(\mathbf{y} - \mathbf{X}\hat{\boldsymbol\beta}) = \mathbf{0}$. These are the normal equations $\mathbf{X}^\top\mathbf{X}\,\hat{\boldsymbol\beta} = \mathbf{X}^\top\mathbf{y}$ with
-                $$\mathbf{X}^\top\mathbf{X} = \begin{pmatrix} n &amp; \sum x_i \\ \sum x_i &amp; \sum x_i^2 \end{pmatrix}, \qquad \det(\mathbf{X}^\top\mathbf{X}) = n\,S_{xx},$$
-                invertible exactly when $\mathbf{x}$ is not a multiple of $\mathbf{1}$, i.e. $S_{xx} > 0$; then $\hat{\boldsymbol\beta} = (\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top\mathbf{y}$. Uniqueness and optimality follow from Pythagoras: for any $\boldsymbol\beta$, $\|\mathbf{y} - \mathbf{X}\boldsymbol\beta\|^2 = \|\mathbf{y} - \hat{\mathbf{y}}\|^2 + \|\mathbf{X}(\hat{\boldsymbol\beta} - \boldsymbol\beta)\|^2$. Replacing $\mathbf{1}, \mathbf{x}$ by the orthogonal basis $\mathbf{1}, \tilde{\mathbf{x}}$ shows that the slope is the coefficient of the projection of $\tilde{\mathbf{y}}$ onto $\tilde{\mathbf{x}}$: $b = \langle\tilde{\mathbf{x}}, \tilde{\mathbf{y}}\rangle/\|\tilde{\mathbf{x}}\|^2 = S_{xy}/S_{xx} = r\,\|\tilde{\mathbf{y}}\|/\|\tilde{\mathbf{x}}\|$. $\blacksquare$
-            </div>
-
-            <div class="theorem">
-                <span class="th-title">Proposition 5.2 &mdash; Least squares is maximum likelihood under Gaussian errors</span>
-                If $\varepsilon_1, \dots, \varepsilon_n$ are i.i.d. $\mathcal{N}(0, \sigma^2)$, the log-likelihood is
-                $\ell(\alpha, \beta, \sigma^2) = -\frac{n}{2}\ln(2\pi\sigma^2) - \frac{1}{2\sigma^2}\, S(\alpha, \beta)$.
-                For every fixed $\sigma^2$ it is maximized in $(\alpha, \beta)$ exactly where $S$ is minimized, so the MLE of $(\alpha, \beta)$ is $(a, b)$, and the MLE of $\sigma^2$ is $S_{\min}/n$.
-            </div>
+            <p>
+                <em>Geometric reading.</em> In the notation of Section 2, the centred fit $\hat y_i - \bar y = b\,(x_i - \bar x)$ is the orthogonal projection of the centred response vector $\tilde{\mathbf{y}}$ onto the line spanned by $\tilde{\mathbf{x}}$. The projection coefficient is $b = \langle\tilde{\mathbf{x}}, \tilde{\mathbf{y}}\rangle / \|\tilde{\mathbf{x}}\|^2 = S_{xy}/S_{xx}$, and since $\langle\tilde{\mathbf{x}}, \tilde{\mathbf{y}}\rangle = \|\tilde{\mathbf{x}}\|\,\|\tilde{\mathbf{y}}\|\cos\theta$ with $\cos\theta = r$,
+                $$b = r\,\frac{\|\tilde{\mathbf{y}}\|}{\|\tilde{\mathbf{x}}\|} = r\,\frac{s_y}{s_x}.$$
+                The residual vector is orthogonal to $\tilde{\mathbf{x}}$ and to $\mathbf{1}$, which is exactly the content of the two normal equations, and Pythagoras' theorem in $\mathbb{R}^n$ becomes the decomposition $SST = SSR + SSE$ of Section 6.
+            </p>
 
             <h4 style="color:#2c3e50;">The population problem: the best linear predictor</h4>
             <div class="theorem">
-                <span class="th-title">Theorem 5.3 &mdash; Best linear predictor</span>
+                <span class="th-title">Theorem 5.2 &mdash; Best linear predictor</span>
                 Let $X, Y$ have finite second moments with $\sigma_X > 0$. The mean squared prediction error $\mathbb{E}[(Y - a - bX)^2]$ is minimized uniquely by
                 $$\beta^* = \frac{\operatorname{Cov}(X, Y)}{\operatorname{Var}(X)} = \rho\,\frac{\sigma_Y}{\sigma_X}, \qquad \alpha^* = \mu_Y - \beta^*\mu_X, \qquad \min_{a, b}\mathbb{E}\big[(Y - a - bX)^2\big] = \sigma_Y^2\,(1 - \rho^2).$$
             </div>
@@ -463,16 +425,6 @@
             <p>
                 The least-squares coefficients $(a, b)$ are the plug-in estimators of $(\alpha^*, \beta^*)$: replace population moments by sample moments. The theorem gives the sharpest meaning of $\rho$: <strong>$\rho^2$ is the fraction of the variance of $Y$ removed by the best linear predictor</strong>, and $\rho = 0$ means that no affine function of $X$ predicts $Y$ better than the constant $\mu_Y$.
             </p>
-            <div class="theorem">
-                <span class="th-title">Proposition 5.4 &mdash; Relation with the conditional expectation</span>
-                Among <em>all</em> measurable functions, $\mathbb{E}[(Y - g(X))^2]$ is minimized by the regression function $g(x) = \mathbb{E}[Y \mid X = x]$. If this function is affine, it coincides with the best linear predictor. In particular, if $(X, Y)$ is bivariate Normal,
-                $$\mathbb{E}[Y \mid X = x] = \mu_Y + \rho\,\frac{\sigma_Y}{\sigma_X}(x - \mu_X), \qquad \operatorname{Var}(Y \mid X = x) = \sigma_Y^2(1 - \rho^2),$$
-                so that the regression line is exactly the curve of conditional means and the residual variance is constant.
-            </div>
-            <div class="proof">
-                <span class="pf-title">Proof.</span>
-                For any $g$ with $\mathbb{E}[g(X)^2] &lt; \infty$, write $m(X) = \mathbb{E}[Y \mid X]$. Then $\mathbb{E}[(Y - g(X))^2] = \mathbb{E}[(Y - m(X))^2] + \mathbb{E}[(m(X) - g(X))^2]$, because the cross term $\mathbb{E}[(Y - m(X))(m(X) - g(X))] = \mathbb{E}\big[(m(X) - g(X))\,\mathbb{E}[Y - m(X) \mid X]\big] = 0$ by the tower property. The minimum is attained at $g = m$. If $m$ is affine it belongs to the smaller class of affine predictors, so it is also the best affine predictor. For the bivariate Normal, $Y - \beta^* X$ is Normal and uncorrelated with $X$, hence independent of $X$ (Theorem 13.7), which gives both formulas. $\blacksquare$
-            </div>
         </section>
 
         <!-- 6. PROPERTIES -->
@@ -509,22 +461,6 @@
                 <span class="pf-title">Proof of the last claim.</span>
                 $\hat y$ is an affine function of $x$ with slope $b$, so by Proposition 2.3 $\operatorname{corr}(y, \hat y) = \operatorname{sgn}(b)\,r = |r|$ (when $b \ne 0$), and its square is $r^2$. $\blacksquare$
             </div>
-
-            <h4 style="color:#2c3e50;">Sampling properties of $a$ and $b$</h4>
-            <div class="theorem">
-                <span class="th-title">Theorem 6.4 &mdash; Unbiasedness, variances and Gauss&ndash;Markov optimality</span>
-                Assume $y_i = \alpha + \beta x_i + \varepsilon_i$ with fixed $x_i$ ($S_{xx} > 0$), $\mathbb{E}[\varepsilon_i] = 0$, $\operatorname{Var}(\varepsilon_i) = \sigma^2$ and $\operatorname{Cov}(\varepsilon_i, \varepsilon_j) = 0$ for $i \ne j$. Then
-                $$\mathbb{E}[b] = \beta,\quad \mathbb{E}[a] = \alpha,\quad \operatorname{Var}(b) = \frac{\sigma^2}{S_{xx}},\quad \operatorname{Var}(a) = \sigma^2\Big(\frac1n + \frac{\bar x^2}{S_{xx}}\Big),\quad \operatorname{Cov}(a, b) = -\frac{\sigma^2\,\bar x}{S_{xx}},$$
-                and $s_e^2 = SSE/(n-2)$ is unbiased for $\sigma^2$. Among all estimators of $\beta$ (or $\alpha$) that are linear in $y_1, \dots, y_n$ and unbiased, $b$ (or $a$) has the smallest variance (Gauss&ndash;Markov: OLS is <em>BLUE</em>).
-            </div>
-            <div class="proof">
-                <span class="pf-title">Proof.</span>
-                Since $\sum(x_i - \bar x)\bar y = 0$, $b = \sum_i c_i y_i$ with weights $c_i = (x_i - \bar x)/S_{xx}$, which satisfy $\sum c_i = 0$, $\sum c_i x_i = \sum c_i(x_i - \bar x) = 1$ and $\sum c_i^2 = 1/S_{xx}$. Then $\mathbb{E}[b] = \sum c_i(\alpha + \beta x_i) = \alpha\cdot 0 + \beta\cdot 1 = \beta$, and, <em>because the errors are uncorrelated</em>, $\operatorname{Var}(b) = \sum c_i^2\sigma^2 = \sigma^2/S_{xx}$. Further $\operatorname{Cov}(\bar y, b) = \sum_i \frac1n c_i\sigma^2 = 0$, so $a = \bar y - b\bar x$ has $\mathbb{E}[a] = \alpha + \beta\bar x - \beta\bar x = \alpha$, $\operatorname{Var}(a) = \sigma^2/n + \bar x^2\sigma^2/S_{xx}$ and $\operatorname{Cov}(a, b) = -\bar x\operatorname{Var}(b)$.
-                For Gauss&ndash;Markov, let $\tilde b = \sum d_i y_i$ be unbiased for every $(\alpha, \beta)$; this forces $\sum d_i = 0$ and $\sum d_i x_i = 1$. Writing $d_i = c_i + \delta_i$ gives $\sum\delta_i = \sum \delta_i x_i = 0$, hence $\sum c_i\delta_i = 0$ and $\operatorname{Var}(\tilde b) = \sigma^2\sum c_i^2 + \sigma^2\sum\delta_i^2 \ge \operatorname{Var}(b)$. Unbiasedness of $s_e^2$: $\mathbb{E}[SSE] = (n-2)\sigma^2$ because the residual vector is the projection of $\boldsymbol\varepsilon$ onto the $(n-2)$-dimensional orthogonal complement of $\operatorname{span}\{\mathbf{1}, \mathbf{x}\}$. $\blacksquare$
-            </div>
-            <p>
-                Note where uncorrelatedness enters: the variance formula $\operatorname{Var}(\sum c_i\varepsilon_i) = \sigma^2\sum c_i^2$ is Proposition 1.2(5) with all cross terms removed. Since $S_{xx} = (n-1)s_x^2$, the standard error of $b$ decreases like $1/\sqrt{n}$, the same rate studied in Homework 8.
-            </p>
         </section>
 
         <!-- 7. WORKED EXAMPLE -->
@@ -558,13 +494,11 @@
             <h4 style="color:#2c3e50;">Step 4: correlation and the geometric-mean check</h4>
             $$r = \frac{S_{xy}}{\sqrt{S_{xx}S_{yy}}} = \frac{6}{\sqrt{60}} = 0.774597\ldots, \qquad \sqrt{b_{yx}\,b_{xy}} = \sqrt{0.6 \times 1} = \sqrt{0.6} = 0.774597\ldots$$
             <p>Both coefficients are positive, so $r = +\sqrt{0.6}$, exactly as Theorem 8.2 predicts: $r^2 = 0.6 = b_{yx}\,b_{xy}$.</p>
-            <h4 style="color:#2c3e50;">Step 5: decomposition, angle and checks</h4>
+            <h4 style="color:#2c3e50;">Step 5: decomposition and checks</h4>
             <ul>
                 <li>$SSE = 2.40 = (1 - 0.6)\cdot 6$, $SSR = 6 - 2.4 = 3.6 = b^2 S_{xx} = 0.36\cdot 10$, so $R^2 = 3.6/6 = 0.6 = r^2$.</li>
                 <li>Residual properties: $\sum e_i = 0$ and $\sum x_i e_i = -0.8 + 1.2 + 3.0 - 2.4 - 1.0 = 0$.</li>
                 <li>Both lines pass through the centroid: $2.2 + 0.6\cdot 3 = 4$ and $-1 + 4 = 3$.</li>
-                <li>In the $(x, y)$ plane the two lines have slopes $m_1 = b_{yx} = 0.6$ and $m_2 = 1/b_{xy} = 1$; the acute angle between them satisfies $\tan\theta = \frac{m_2 - m_1}{1 + m_1 m_2} = \frac{0.4}{1.6} = 0.25$, i.e. $\theta \approx 14.04^\circ$, matching the closed form of Proposition 8.4: $\frac{1 - r^2}{|r|}\cdot\frac{s_x s_y}{s_x^2 + s_y^2} = \frac{0.4}{0.774597}\cdot\frac{\sqrt{2.5\cdot 1.5}}{2.5 + 1.5} = 0.25$.</li>
-                <li>Inference ($n - 2 = 3$ degrees of freedom): $s_e^2 = 2.4/3 = 0.8$, $\operatorname{SE}(b) = \sqrt{0.8/10} = 0.2828$, $t = 0.6/0.2828 = 2.1213 = r\sqrt{3}/\sqrt{1 - r^2}$, two-sided $p = 0.124$. With only five points, the positive association is not statistically significant at the 5% level, a useful reminder that $r = 0.77$ alone says nothing about precision.</li>
             </ul>
             <div class="alert-callout">
                 <h4 style="color:#d35400;">A negative example: the sign of the geometric mean</h4>
@@ -611,22 +545,6 @@
             <p>
                 In the $(x, y)$ plane the X-on-Y line, solved for $y$, has slope $m_2 = 1/b_{xy} = s_y/(r\,s_x)$, while the Y-on-X line has slope $m_1 = b_{yx} = r\,s_y/s_x$. Thus $m_1/m_2 = r^2 \le 1$, so $|m_1| \le |m_2|$: the Y-on-X line is always the <em>flatter</em> of the two. Each line is pulled toward the line through the centroid on which its own predicted variable equals its mean ($y = \bar y$ for the first, $x = \bar x$ for the second), which is regression toward the mean seen geometrically.
             </p>
-            <div class="theorem">
-                <span class="th-title">Proposition 8.4 &mdash; Angle between the two regression lines</span>
-                If $r \ne 0$, the acute angle $\theta$ between the two lines satisfies
-                $$\tan\theta = \frac{1 - r^2}{|r|}\cdot\frac{s_x\, s_y}{s_x^2 + s_y^2}.$$
-                Hence $\theta = 0$ if and only if $|r| = 1$, and $\theta \to 90^\circ$ as $r \to 0$. In standardized units ($s_x = s_y = 1$) this reduces to $\tan\theta = (1 - r^2)/(2|r|)$.
-            </div>
-            <div class="proof">
-                <span class="pf-title">Proof.</span>
-                For two lines with slopes $m_1, m_2$, $\tan\theta = \big|\frac{m_2 - m_1}{1 + m_1 m_2}\big|$. Here $m_1 m_2 = s_y^2/s_x^2 > 0$, so the denominator is $1 + s_y^2/s_x^2 = (s_x^2 + s_y^2)/s_x^2$, and
-                $|m_2 - m_1| = \frac{s_y}{s_x}\left|\frac{1}{r} - r\right| = \frac{s_y}{s_x}\cdot\frac{1 - r^2}{|r|}$. Dividing,
-                $\tan\theta = \frac{s_y}{s_x}\cdot\frac{1 - r^2}{|r|}\cdot\frac{s_x^2}{s_x^2 + s_y^2} = \frac{1 - r^2}{|r|}\cdot\frac{s_x s_y}{s_x^2 + s_y^2}$. $\blacksquare$
-            </div>
-            <div class="theorem">
-                <span class="th-title">Proposition 8.5 &mdash; The symmetric compromise: reduced major axis</span>
-                The line through $(\bar x, \bar y)$ with slope $m_{\mathrm{RMA}} = \operatorname{sgn}(r)\,s_y/s_x$ satisfies $m_{\mathrm{RMA}}^2 = m_1 m_2$: its slope is the (signed) geometric mean of the slopes of the two regression lines in the $(x, y)$ plane, and it lies between them. It is the line $z_y = \operatorname{sgn}(r)\,z_x$ in standardized coordinates, treats $X$ and $Y$ symmetrically (it minimizes $\sum |(x_i - \hat x_i)(y_i - \hat y_i)|$, the sum of the areas of the triangles formed by each point and the line) and is used when neither variable is a natural predictor, e.g. in method-comparison studies.
-            </div>
             <div class="diagram-wrap">
                 <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Tahoma, sans-serif" font-size="12" role="img" aria-label="The two regression lines in standardized coordinates for r = 0.6">
                     <rect x="150" y="30" width="300" height="300" fill="#ffffff" stroke="#95a5a6"/>
@@ -652,45 +570,18 @@
                     <line x1="478" y1="90" x2="500" y2="90" stroke="#e67e22" stroke-width="2.4"/>
                     <text x="506" y="94" fill="#2c3e50">X on Y: z_x = r z_y</text>
                     <line x1="478" y1="118" x2="500" y2="118" stroke="#7f8c8d" stroke-dasharray="5,4" stroke-width="1.2"/>
-                    <text x="506" y="122" fill="#2c3e50">RMA: z_y = z_x</text>
-                    <text x="478" y="148" fill="#566573" font-size="11">r = 0.6, θ ≈ 28.1°</text>
+                    <text x="506" y="122" fill="#2c3e50">Diagonal: z_y = z_x</text>
+                    <text x="478" y="148" fill="#566573" font-size="11">r = 0.6</text>
                 </svg>
             </div>
-            <p class="plot-caption">In standardized coordinates the two regression lines (slopes $r = 0.6$ and $1/r \approx 1.67$) are mirror images of each other in the diagonal, which is the reduced major axis. The angle between them is $\arctan\big((1 - r^2)/(2|r|)\big) = \arctan(0.5333) \approx 28.1^\circ$.</p>
+            <p class="plot-caption">In standardized coordinates the two regression lines (slopes $r = 0.6$ and $1/r \approx 1.67$ in the $(z_x, z_y)$ plane) are mirror images of each other in the diagonal $z_y = z_x$ and meet at the centroid. The Y-on-X line is the flatter of the two; as $|r| \to 1$ both close onto the diagonal, and as $r \to 0$ they open up to the two axes.</p>
         </section>
 
-        <!-- 9. INFERENCE -->
+        <!-- 9. LAB B -->
         <section class="panel" id="s9">
-            <h2>9. Statistical Inference on the Slope and on $\rho$</h2>
+            <h2>9. Laboratory B: Both Regression Lines for Any Dataset</h2>
             <p>
-                Under the Gaussian model $y_i = \alpha + \beta x_i + \varepsilon_i$, $\varepsilon_i \overset{iid}{\sim} \mathcal{N}(0, \sigma^2)$, replacing $\sigma$ by $s_e = \sqrt{SSE/(n-2)}$ in Theorem 6.4 gives Student-$t$ pivots with $n - 2$ degrees of freedom:
-            </p>
-            $$\operatorname{SE}(b) = \frac{s_e}{\sqrt{S_{xx}}}, \qquad \operatorname{SE}(a) = s_e\sqrt{\frac1n + \frac{\bar x^2}{S_{xx}}}, \qquad \frac{b - \beta}{\operatorname{SE}(b)} \sim t_{n-2}, \qquad b \pm t_{n-2,\,0.975}\,\operatorname{SE}(b).$$
-            <p>
-                The mean response at $x_0$ is estimated by $\hat y_0 = a + b x_0$ with $\operatorname{SE}(\hat y_0) = s_e\sqrt{1/n + (x_0 - \bar x)^2/S_{xx}}$; the resulting confidence band is narrowest at $\bar x$ and widens hyperbolically away from it (drawn in Laboratory B).
-            </p>
-            <div class="theorem">
-                <span class="th-title">Theorem 9.1 &mdash; One test for the slope, the reverse slope and the correlation</span>
-                The $t$ statistic for $H_0 : \beta = 0$ in the regression of $Y$ on $X$ equals the $t$ statistic in the regression of $X$ on $Y$, and both are functions of $r$ alone:
-                $$t = \frac{b_{yx}}{\operatorname{SE}(b_{yx})} = \frac{b_{xy}}{\operatorname{SE}(b_{xy})} = \frac{r\sqrt{n - 2}}{\sqrt{1 - r^2}} .$$
-                If $(X, Y)$ is bivariate Normal with $\rho = 0$ (equivalently, by Theorem 13.7, $X$ and $Y$ independent), $t \sim t_{n-2}$ exactly.
-            </div>
-            <div class="proof">
-                <span class="pf-title">Proof.</span>
-                $\operatorname{SE}(b_{yx})^2 = \frac{SSE}{(n-2)S_{xx}} = \frac{(1 - r^2)S_{yy}}{(n-2)S_{xx}}$ and $b_{yx}^2 = r^2 S_{yy}/S_{xx}$, so $t^2 = \frac{r^2 (n-2)}{1 - r^2}$, with the sign of $r$. The expression is symmetric in $x$ and $y$, so the same value arises for $b_{xy}$. $\blacksquare$
-            </div>
-            <p>
-                For $\rho \ne 0$ the distribution of $r$ is skewed, and confidence intervals use Fisher's transformation: with $z = \operatorname{artanh}(r)$,
-                $$\rho \in \Big[\tanh\big(z - z_{0.975}/\sqrt{n-3}\big),\; \tanh\big(z + z_{0.975}/\sqrt{n-3}\big)\Big] \quad (n \ge 4),$$
-                an interval that is automatically contained in $(-1, 1)$ and asymmetric around $r$. The validity of the $t$-test of $\rho = 0$ outside the Normal model hinges on independence, not merely on uncorrelatedness, as Laboratory D demonstrates.
-            </p>
-        </section>
-
-        <!-- 10. LAB B -->
-        <section class="panel" id="s10">
-            <h2>10. Laboratory B: Both Regression Lines for Any Dataset</h2>
-            <p>
-                Load a preset, paste or type your own data (one pair per line; separators: comma, semicolon, tab or space; decimal commas are accepted with semicolon, tab or space separators; a header line is skipped automatically), upload a CSV file, generate a bivariate Normal sample, or edit the points directly on the plot. Every quantity is recomputed with the two-pass algorithm and the geometric-mean identity of Theorem 8.2 is verified numerically.
+                Load a preset, paste or type your own data (one pair per line; separators: comma, semicolon, tab or space; decimal commas are accepted with semicolon, tab or space separators; a header line is skipped automatically), upload a CSV file, generate a bivariate Normal sample, or edit the points directly on the plot. Every quantity is recomputed with the two-pass algorithm and the geometric-mean identity of Theorem 8.2 is verified numerically. The four Anscombe (1973) presets share, to two or three decimals, the same means, variances, $r \approx 0.816$ and fitted line $\hat y \approx 3.00 + 0.500x$, yet their scatter plots are entirely different: the identity holds for all of them, but only the plot shows whether a straight line is a sensible summary.
             </p>
             <div class="layout-grid">
                 <div>
@@ -743,9 +634,7 @@
                     <div class="check-row">
                         <label><input type="checkbox" id="rg-show-yx" checked> Y-on-X line</label>
                         <label><input type="checkbox" id="rg-show-xy" checked> X-on-Y line</label>
-                        <label><input type="checkbox" id="rg-show-rma"> Reduced major axis</label>
                         <label><input type="checkbox" id="rg-show-resid"> Vertical residuals</label>
-                        <label><input type="checkbox" id="rg-show-band"> 95% confidence band for the mean response</label>
                         <label><input type="checkbox" id="rg-edit" checked> Edit points on the plot</label>
                     </div>
                     <p class="muted" style="font-size:0.83rem;">Editing: click on an empty area to add a point, drag a point to move it, double-click a point to delete it. Edits switch the dataset to "Custom" and update the text box.</p>
@@ -754,17 +643,10 @@
 
             <div class="metrics-grid" id="rg-metrics"></div>
 
-            <div class="layout-grid">
-                <div>
-                    <h4 class="plot-title">Scatter plot with both regression lines</h4>
-                    <p class="plot-caption">Blue: Y on X (minimizes vertical squared distances). Orange: X on Y (minimizes horizontal squared distances). Black dot: centroid (x̄, ȳ).</p>
-                    <canvas id="rg-plot" class="plot editable" width="520" height="400" data-ratio="0.76"></canvas>
-                </div>
-                <div>
-                    <h4 class="plot-title">Residuals $e_i$ of the Y-on-X fit vs. $x_i$</h4>
-                    <p class="plot-caption">A structureless band around zero supports the linear model; curvature, funnels or isolated points signal its failure (try Anscombe II, III, IV). Dashed lines: ±2 s_e.</p>
-                    <canvas id="rg-resplot" class="plot" width="520" height="400" data-ratio="0.76"></canvas>
-                </div>
+            <div style="max-width:760px; margin:0 auto;">
+                <h4 class="plot-title">Scatter plot with both regression lines</h4>
+                <p class="plot-caption">Blue: Y on X (minimizes the squared vertical distances). Orange: X on Y (minimizes the squared horizontal distances). Black dot: centroid (x̄, ȳ), where the two lines meet. Red segments, when enabled: vertical residuals e_i of the Y-on-X fit.</p>
+                <canvas id="rg-plot" class="plot editable" width="760" height="500" data-ratio="0.66"></canvas>
             </div>
 
             <h4 style="color:#2c3e50;">Both regression lines</h4>
@@ -777,57 +659,9 @@
             <h4 style="color:#2c3e50;">Normal equations for this dataset</h4>
             <div id="rg-normal"></div>
 
-            <h4 style="color:#2c3e50;">Inference (Gaussian errors, n − 2 degrees of freedom)</h4>
-            <div class="table-scroll-container"><div id="rg-infer"></div></div>
-
             <h4 style="color:#2c3e50;">Worksheet</h4>
             <div class="table-scroll-container"><div id="rg-sheet"></div></div>
             <div id="rg-interp" class="interp stat-callout"></div>
-        </section>
-
-        <!-- 11. LAB C -->
-        <section class="panel" id="s11">
-            <h2>11. Laboratory C: The Least-Squares Loss Surface and Gradient Descent</h2>
-            <p>
-                Theorem 5.1 solves the problem in closed form, but the same minimum can be reached iteratively, as is done for models without closed-form solutions. Gradient descent iterates $\boldsymbol\theta_{k+1} = \boldsymbol\theta_k - \eta\,\nabla S(\boldsymbol\theta_k)$ with $\nabla S = -2\big(\sum e_i,\ \sum u_i e_i\big)$, where $u_i$ is the predictor in the chosen parametrization. Since $S$ is quadratic with constant Hessian $H$, the error obeys $\boldsymbol\theta_{k+1} - \hat{\boldsymbol\theta} = (I - \eta H)(\boldsymbol\theta_k - \hat{\boldsymbol\theta})$ exactly, so the iteration converges if and only if $0 &lt; \eta &lt; 2/\lambda_{\max}(H)$, and with $\eta = 1/\lambda_{\max}$ the slowest direction contracts by the factor $1 - 1/\kappa$ per step, where $\kappa = \lambda_{\max}/\lambda_{\min}$ is the condition number.
-            </p>
-            <p>
-                The parametrization matters. With raw $x$, $H = 2\begin{pmatrix} n &amp; \sum x_i \\ \sum x_i &amp; \sum x_i^2\end{pmatrix}$ has off-diagonal terms whenever $\bar x \ne 0$: the intercept and slope are entangled, the level sets are long thin ellipses and $\kappa$ can be huge. Centring ($u_i = x_i - \bar x$) makes $H = 2\operatorname{diag}(n, S_{xx})$ diagonal, so intercept and slope decouple and the intercept is simply $\bar y$; standardizing ($u_i = (x_i - \bar x)/s_x$) makes $H = 2\operatorname{diag}(n, n - 1)$ and $\kappa \approx 1$. The map back to the original line is $b = \beta_u / s$, $a = \alpha_u - b\,\bar x$.
-            </p>
-            <p>The surface and the descent use the dataset currently loaded in Laboratory B. Click on the heat map to choose a new starting point. The iterates are computed through the exact error recursion $\boldsymbol\theta_{k+1} - \hat{\boldsymbol\theta} = (I - \eta H)(\boldsymbol\theta_k - \hat{\boldsymbol\theta})$, which is algebraically identical to the gradient step and keeps rounding noise out of the convergence plot.</p>
-            <div class="controls-grid">
-                <div class="control-group">
-                    <label for="ls-param">Parametrization of the predictor:</label>
-                    <select id="ls-param">
-                        <option value="raw" selected>Raw x</option>
-                        <option value="center">Centred x − x̄</option>
-                        <option value="std">Standardized (x − x̄)/s_x</option>
-                    </select>
-                </div>
-                <div class="control-group">
-                    <label for="ls-eta">Step size η × λ_max: <span id="ls-eta-val" class="val-tag">1.00</span></label>
-                    <input type="range" id="ls-eta" min="0.05" max="2.1" step="0.05" value="1">
-                    <small>Convergence requires η × λ_max &lt; 2.</small>
-                </div>
-            </div>
-            <div class="btn-row">
-                <button id="ls-run" class="btn-primary">Run gradient descent</button>
-                <button id="ls-reset" class="btn-secondary">Reset starting point</button>
-            </div>
-            <div class="metrics-grid" id="ls-metrics"></div>
-            <div class="layout-grid">
-                <div>
-                    <h4 class="plot-title">Loss surface S(intercept, slope) and descent path</h4>
-                    <p class="plot-caption">Heat map of S above its minimum (darker = lower), with exact elliptical level sets. White dot: least-squares solution. Red: gradient-descent iterates.</p>
-                    <canvas id="ls-heat" class="plot editable" width="520" height="400" data-ratio="0.76"></canvas>
-                </div>
-                <div>
-                    <h4 class="plot-title">Convergence: S(θ_k) − S_min, logarithmic scale</h4>
-                    <p class="plot-caption">Linear convergence appears as a straight line; its slope is governed by the contraction factor ρ = max|1 − η λ_i|. Dashed: the bound gap₀·ρ^(2k), since S − S_min is quadratic in the error.</p>
-                    <canvas id="ls-conv" class="plot" width="520" height="400" data-ratio="0.76"></canvas>
-                </div>
-            </div>
-            <div id="ls-interp" class="interp info-callout"></div>
         </section>
 
         <!-- ===================================================== -->
@@ -836,17 +670,17 @@
             <p>Independence implies zero correlation; zero correlation does not imply independence.</p>
         </div>
 
-        <!-- 12. INDEPENDENCE => UNCORRELATION -->
-        <section class="panel" id="s12">
-            <h2>12. Theorem: Independence Implies Uncorrelation</h2>
+        <!-- 10. INDEPENDENCE => UNCORRELATION -->
+        <section class="panel" id="s10">
+            <h2>10. Theorem: Independence Implies Uncorrelation</h2>
             <div class="theorem">
-                <span class="th-title">Definition 12.1 &mdash; Independence of random variables</span>
+                <span class="th-title">Definition 10.1 &mdash; Independence of random variables</span>
                 $X$ and $Y$ are <strong>independent</strong>, written $X \perp\!\!\!\perp Y$, if
                 $$\mathbb{P}(X \in A,\ Y \in B) = \mathbb{P}(X \in A)\,\mathbb{P}(Y \in B) \quad \text{for all Borel sets } A, B \subseteq \mathbb{R}.$$
                 Equivalent formulations: the joint CDF factorizes, $F_{X,Y}(x, y) = F_X(x)F_Y(y)$ for all $(x, y)$; for discrete variables the joint pmf factorizes, $p(x, y) = p_X(x)\,p_Y(y)$; for variables with a joint density, $f(x, y) = f_X(x)\,f_Y(y)$ almost everywhere. Independence is inherited by transformations: if $X \perp\!\!\!\perp Y$ then $f(X) \perp\!\!\!\perp g(Y)$ for all measurable $f, g$, because $\{f(X) \in A\} = \{X \in f^{-1}(A)\}$.
             </div>
             <div class="theorem">
-                <span class="th-title">Theorem 12.2 &mdash; Expectation of a product of independent variables</span>
+                <span class="th-title">Theorem 10.2 &mdash; Expectation of a product of independent variables</span>
                 If $X \perp\!\!\!\perp Y$ and $\mathbb{E}|X| &lt; \infty$, $\mathbb{E}|Y| &lt; \infty$, then $XY$ is integrable, $\mathbb{E}|XY| = \mathbb{E}|X|\,\mathbb{E}|Y|$, and
                 $$\mathbb{E}[XY] = \mathbb{E}[X]\,\mathbb{E}[Y].$$
             </div>
@@ -874,49 +708,40 @@
                 <span class="muted">Equivalently: independence means that the joint law of $(X, Y)$ is the product measure $\mu_X \otimes \mu_Y$ (rectangles $A \times B$ form a $\pi$-system generating the Borel sets of $\mathbb{R}^2$, so agreement on rectangles determines the measure), and the theorem is Fubini's theorem for $\int xy\,d(\mu_X \otimes \mu_Y)$.</span>
             </div>
             <div class="theorem">
-                <span class="th-title">Theorem 12.3 &mdash; Independent variables are uncorrelated</span>
+                <span class="th-title">Theorem 10.3 &mdash; Independent variables are uncorrelated</span>
                 If $X \perp\!\!\!\perp Y$ and both have finite second moments, then
                 $$\operatorname{Cov}(X, Y) = 0, \qquad\text{and, if } \sigma_X, \sigma_Y > 0, \qquad \rho = \operatorname{Corr}(X, Y) = 0 .$$
             </div>
             <div class="proof">
                 <span class="pf-title">Proof.</span>
-                By Proposition 1.2(1) and Theorem 12.2, $\operatorname{Cov}(X, Y) = \mathbb{E}[XY] - \mathbb{E}[X]\,\mathbb{E}[Y] = 0$. Alternatively, apply Theorem 12.2 directly to the centred variables $X - \mu_X$ and $Y - \mu_Y$, which are independent (functions of $X$ and of $Y$) and integrable: $\operatorname{Cov}(X, Y) = \mathbb{E}[X - \mu_X]\,\mathbb{E}[Y - \mu_Y] = 0 \cdot 0 = 0$. Dividing by $\sigma_X\sigma_Y > 0$ gives $\rho = 0$. $\blacksquare$
+                By Proposition 1.2(1) and Theorem 10.2, $\operatorname{Cov}(X, Y) = \mathbb{E}[XY] - \mathbb{E}[X]\,\mathbb{E}[Y] = 0$. Alternatively, apply Theorem 10.2 directly to the centred variables $X - \mu_X$ and $Y - \mu_Y$, which are independent (functions of $X$ and of $Y$) and integrable: $\operatorname{Cov}(X, Y) = \mathbb{E}[X - \mu_X]\,\mathbb{E}[Y - \mu_Y] = 0 \cdot 0 = 0$. Dividing by $\sigma_X\sigma_Y > 0$ gives $\rho = 0$. $\blacksquare$
             </div>
             <p>
                 Two remarks on the hypotheses. Under independence, finite first moments already guarantee that $\mathbb{E}|XY| &lt; \infty$ and that the covariance is zero; finite, positive variances are needed only to define $\rho$. Without independence, $\mathbb{E}|X|, \mathbb{E}|Y| &lt; \infty$ does not imply $\mathbb{E}|XY| &lt; \infty$ (take $Y = X$ with $\mathbb{E}|X| &lt; \infty = \mathbb{E}[X^2]$).
             </p>
             <div class="theorem">
-                <span class="th-title">Corollary 12.4 &mdash; Independence is "uncorrelated under every transformation"</span>
+                <span class="th-title">Corollary 10.4 &mdash; Independence is "uncorrelated under every transformation"</span>
                 $X \perp\!\!\!\perp Y$ if and only if $\operatorname{Cov}\big(f(X), g(Y)\big) = 0$ for all bounded measurable functions $f$ and $g$.
             </div>
             <div class="proof">
                 <span class="pf-title">Proof.</span>
-                ($\Rightarrow$) $f(X) \perp\!\!\!\perp g(Y)$ and bounded variables have finite variances, so Theorem 12.3 applies. ($\Leftarrow$) Choose $f = \mathbf{1}_A$ and $g = \mathbf{1}_B$: $0 = \operatorname{Cov}(\mathbf{1}_A(X), \mathbf{1}_B(Y)) = \mathbb{P}(X \in A, Y \in B) - \mathbb{P}(X \in A)\mathbb{P}(Y \in B)$ for all $A, B$, which is Definition 12.1. $\blacksquare$
+                ($\Rightarrow$) $f(X) \perp\!\!\!\perp g(Y)$ and bounded variables have finite variances, so Theorem 10.3 applies. ($\Leftarrow$) Choose $f = \mathbf{1}_A$ and $g = \mathbf{1}_B$: $0 = \operatorname{Cov}(\mathbf{1}_A(X), \mathbf{1}_B(Y)) = \mathbb{P}(X \in A, Y \in B) - \mathbb{P}(X \in A)\mathbb{P}(Y \in B)$ for all $A, B$, which is Definition 10.1. $\blacksquare$
             </div>
             <p>
                 This corollary pinpoints the gap between the two notions. Uncorrelatedness is <strong>one</strong> condition, $\operatorname{Cov}(f(X), g(Y)) = 0$ for the single choice $f = g = \text{identity}$; independence is the same condition for <strong>all</strong> $f$ and $g$. It also explains how dependence is detected when $r \approx 0$: correlate transformations such as $X^2$ and $Y^2$, ranks, or indicators of cells. The $\chi^2$ test of Homework 7 is precisely the indicator version on a finite partition.
             </p>
-            <div class="theorem">
-                <span class="th-title">Corollary 12.5 &mdash; Consequences used throughout statistics</span>
-                <ol>
-                    <li><strong>Additivity of variance.</strong> If $X_1, \dots, X_n$ are pairwise independent with finite variances, $\operatorname{Var}\big(\sum X_i\big) = \sum\operatorname{Var}(X_i)$, by Proposition 1.2(5) with all cross terms equal to zero. This is the origin of $\operatorname{Var}(\bar X) = \sigma^2/n$ and of the $\sqrt{n}$ rate (Homework 8).</li>
-                    <li><strong>Regression under independence.</strong> If $X \perp\!\!\!\perp Y$, both population regression slopes are zero: the lines are $y = \mu_Y$ and $x = \mu_X$, perpendicular. In fact more is true: $\mathbb{E}[Y \mid X] = \mathbb{E}[Y]$, so $X$ is useless for predicting $Y$ by <em>any</em> function, not only by a line.</li>
-                    <li><strong>The error assumption of Theorem 6.4</strong> ($\operatorname{Cov}(\varepsilon_i, \varepsilon_j) = 0$) holds whenever the errors are independent.</li>
-                </ol>
-            </div>
-            <div class="alert-callout">
-                <h4 style="color:#d35400;">Population versus sample</h4>
-                Independence makes the <em>population</em> correlation zero, not the sample correlation: $r$ fluctuates around $0$. If $X \perp\!\!\!\perp Y$ with finite positive variances, then $\sqrt{n}\, r \xrightarrow{d} \mathcal{N}(0, 1)$.
-                Proof sketch: $\sqrt{n}\,r = \dfrac{n^{-1/2}\sum_i (x_i - \mu_X)(y_i - \mu_Y) - \sqrt{n}(\bar x - \mu_X)(\bar y - \mu_Y)}{\sqrt{S_{xx}/n}\,\sqrt{S_{yy}/n}}$. The products $(X - \mu_X)(Y - \mu_Y)$ are i.i.d. with mean $0$ and, <em>by independence</em>, variance $\mathbb{E}[(X - \mu_X)^2]\,\mathbb{E}[(Y - \mu_Y)^2] = \sigma_X^2\sigma_Y^2$, so the first term is asymptotically $\mathcal{N}(0, \sigma_X^2\sigma_Y^2)$ by the CLT; the second term is $\sqrt{n}\cdot O_P(n^{-1/2})\cdot O_P(n^{-1/2}) \to 0$; the denominator converges to $\sigma_X\sigma_Y$ almost surely; Slutsky's theorem concludes. Hence, under independence, $|r| > 1.96/\sqrt{n}$ happens with probability close to 5%. Without independence the variance of the products is $\mathbb{E}[(X - \mu_X)^2(Y - \mu_Y)^2]$, which need not equal $\sigma_X^2\sigma_Y^2$ even when $\rho = 0$: this is the phenomenon measured in Laboratory D.
+            <div class="info-callout">
+                <h4 style="color:#2471a3;">Population versus sample</h4>
+                Theorem 10.3 concerns the population coefficient $\rho$. For a finite sample drawn from independent variables the sample coefficient $r$ is not exactly zero: it fluctuates around $0$, with a spread of order $1/\sqrt{n}$. Setting $\rho = 0$ in Laboratory A generates $X = Z_1$ and $Y = Z_2$ independently and shows exactly this: $r$ and both sample regression slopes are small but non-zero, and shrink as $n$ grows. In the population, independence makes both regression slopes vanish, so the two regression lines are $y = \mu_Y$ and $x = \mu_X$, perpendicular to each other (Corollary 8.3(6)).
             </div>
         </section>
 
-        <!-- 13. CONVERSE FAILS -->
-        <section class="panel" id="s13">
-            <h2>13. The Converse Is False: Uncorrelated but Dependent</h2>
+        <!-- 11. CONVERSE FAILS -->
+        <section class="panel" id="s11">
+            <h2>11. The Converse Is False: Uncorrelated but Dependent</h2>
             <p>Correlation detects only linear association, so any dependence that is symmetric with respect to a linear trend is invisible to it.</p>
             <div class="theorem">
-                <span class="th-title">Example 13.1 &mdash; A discrete counterexample: $Y = X^2$</span>
+                <span class="th-title">Example 11.1 &mdash; A discrete counterexample: $Y = X^2$</span>
                 Let $X$ be uniform on $\{-1, 0, 1\}$ and $Y = X^2$. The joint pmf and the marginals are:
                 <div class="table-scroll-container">
                     <table class="data-table" style="min-width:360px; max-width:560px;">
@@ -932,181 +757,36 @@
                 $\mathbb{E}[X] = 0$ and $\mathbb{E}[XY] = \mathbb{E}[X^3] = \frac13(-1 + 0 + 1) = 0$, so $\operatorname{Cov}(X, Y) = 0$. But $\mathbb{P}(X = 0, Y = 0) = \frac13 \ne \mathbb{P}(X = 0)\,\mathbb{P}(Y = 0) = \frac19$: the variables are dependent. In fact $Y$ is a deterministic function of $X$, the strongest possible form of dependence.
             </div>
             <div class="theorem">
-                <span class="th-title">Example 13.2 &mdash; Any symmetric $X$ and any even function</span>
+                <span class="th-title">Example 11.2 &mdash; Any symmetric $X$ and any even function</span>
                 If the law of $X$ is symmetric about $0$ and $g$ is even with $\mathbb{E}[g(X)^2] &lt; \infty$ and $\mathbb{E}[X^2] &lt; \infty$, then $Xg(X)$ is an odd function of a symmetric variable, so $\mathbb{E}[Xg(X)] = 0 = \mathbb{E}[X]$ and $\operatorname{Cov}(X, g(X)) = 0$. For $X \sim \mathcal{N}(0, 1)$ and $Y = X^2$: $\mathbb{P}(|X| \le 1,\ Y \le 1) = \mathbb{P}(|X| \le 1) = 0.6827$, whereas $\mathbb{P}(|X| \le 1)\,\mathbb{P}(Y \le 1) = 0.6827^2 = 0.4661$.
             </div>
             <div class="theorem">
-                <span class="th-title">Example 13.3 &mdash; The circle</span>
-                Let $\Theta$ be uniform on $[0, 2\pi)$, $X = \cos\Theta$, $Y = \sin\Theta$. Then $\mathbb{E}[X] = \mathbb{E}[Y] = 0$ and $\mathbb{E}[XY] = \tfrac12\mathbb{E}[\sin 2\Theta] = 0$, so $\rho = 0$; yet $X^2 + Y^2 = 1$, so $|Y| = \sqrt{1 - X^2}$ is determined by $X$. Formally, $\mathbb{P}(|X| > 0.9,\ |Y| > 0.9) = 0$ although both marginal probabilities are positive.
-            </div>
-            <div class="theorem">
-                <span class="th-title">Example 13.4 &mdash; Two standard Normal variables, uncorrelated and dependent</span>
-                Let $X \sim \mathcal{N}(0, 1)$ and let $W$ be independent of $X$ with $\mathbb{P}(W = 1) = \mathbb{P}(W = -1) = \tfrac12$. Put $Y = WX$. By symmetry of $X$, $\mathbb{P}(Y \le y) = \tfrac12\Phi(y) + \tfrac12\mathbb{P}(-X \le y) = \Phi(y)$, so $Y \sim \mathcal{N}(0, 1)$. Moreover $\operatorname{Cov}(X, Y) = \mathbb{E}[W]\,\mathbb{E}[X^2] = 0$. But $|Y| = |X|$, so $X$ and $Y$ are dependent. The pair $(X, Y)$ is not bivariate Normal: $X + Y = (1 + W)X$ equals $0$ with probability $\tfrac12$, which is impossible for a non-degenerate Normal variable. The word <em>jointly</em> in Theorem 13.7 cannot be dropped.
-            </div>
-            <div class="theorem">
-                <span class="th-title">Example 13.5 &mdash; Heteroscedasticity: $Y = X\varepsilon$</span>
-                Let $X$ and $\varepsilon$ be independent, $\mathbb{E}[\varepsilon] = 0$, $\mathbb{E}[\varepsilon^2] = 1$, $\mathbb{E}[X^2] &lt; \infty$, and $Y = X\varepsilon$. Then $\mathbb{E}[Y \mid X] = X\,\mathbb{E}[\varepsilon] = 0$, hence $\operatorname{Cov}(X, Y) = \mathbb{E}[X^2]\mathbb{E}[\varepsilon] - \mathbb{E}[X]\cdot 0 = 0$. However $\operatorname{Var}(Y \mid X) = X^2$: the <em>spread</em> of $Y$ depends on $X$. This is the typical pattern of volatility in financial returns and of burst intensity in network traffic, and it is invisible to correlation and to the regression line.
-            </div>
-
-            <div class="theorem">
-                <span class="th-title">Proposition 13.6 &mdash; The hierarchy of dependence notions</span>
-                For $X, Y$ with finite second moments:
-                $$X \perp\!\!\!\perp Y \;\Longrightarrow\; \mathbb{E}[Y \mid X] = \mathbb{E}[Y] \text{ a.s. (mean independence)} \;\Longrightarrow\; \operatorname{Cov}(X, Y) = 0,$$
-                and neither implication can be reversed.
-            </div>
-            <div class="proof">
-                <span class="pf-title">Proof.</span>
-                First implication: for every Borel $A$, $\mathbb{E}[Y\,\mathbf{1}_A(X)] = \mathbb{E}[Y]\,\mathbb{P}(X \in A)$ by Theorem 12.2 applied to the independent pair $(Y, \mathbf{1}_A(X))$; this is exactly the defining property of the constant $\mathbb{E}[Y]$ as a version of $\mathbb{E}[Y \mid X]$. Second implication, by the tower property: $\mathbb{E}[XY] = \mathbb{E}\big[X\,\mathbb{E}[Y \mid X]\big] = \mathbb{E}[X]\,\mathbb{E}[Y]$. Example 13.5 is mean-independent but not independent; Example 13.2 ($Y = X^2$, $\mathbb{E}[Y \mid X] = X^2$) is uncorrelated but not mean-independent. $\blacksquare$
-            </div>
-            <div class="diagram-wrap">
-                <svg viewBox="0 0 760 190" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Tahoma, sans-serif" font-size="13" role="img" aria-label="Hierarchy: independence implies mean independence implies uncorrelation">
-                    <defs>
-                        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2c3e50"/></marker>
-                    </defs>
-                    <rect x="20" y="30" width="200" height="64" rx="6" fill="#e9f7ef" stroke="#27ae60"/>
-                    <text x="120" y="58" text-anchor="middle" fill="#1e8449" font-weight="bold">Independence</text>
-                    <text x="120" y="78" text-anchor="middle" fill="#2c3e50" font-size="12">Cov(f(X), g(Y)) = 0 for all f, g</text>
-                    <rect x="280" y="30" width="200" height="64" rx="6" fill="#ebf5fb" stroke="#2980b9"/>
-                    <text x="380" y="58" text-anchor="middle" fill="#1f618d" font-weight="bold">Mean independence</text>
-                    <text x="380" y="78" text-anchor="middle" fill="#2c3e50" font-size="12">E[Y | X] = E[Y]</text>
-                    <rect x="540" y="30" width="200" height="64" rx="6" fill="#fdf2e9" stroke="#e67e22"/>
-                    <text x="640" y="58" text-anchor="middle" fill="#ba4a00" font-weight="bold">Uncorrelation</text>
-                    <text x="640" y="78" text-anchor="middle" fill="#2c3e50" font-size="12">Cov(X, Y) = 0</text>
-                    <line x1="222" y1="62" x2="276" y2="62" stroke="#2c3e50" stroke-width="2" marker-end="url(#arr)"/>
-                    <line x1="482" y1="62" x2="536" y2="62" stroke="#2c3e50" stroke-width="2" marker-end="url(#arr)"/>
-                    <text x="250" y="128" text-anchor="middle" fill="#b03a2e" font-size="12">converse fails: Y = Xε</text>
-                    <text x="510" y="128" text-anchor="middle" fill="#b03a2e" font-size="12">converse fails: Y = X²</text>
-                    <text x="380" y="172" text-anchor="middle" fill="#566573" font-size="12">All three coincide when (X, Y) is jointly Gaussian or when X and Y are both binary.</text>
-                </svg>
+                <span class="th-title">Example 11.3 &mdash; Two standard Normal variables, uncorrelated and dependent</span>
+                Let $X \sim \mathcal{N}(0, 1)$ and let $W$ be independent of $X$ with $\mathbb{P}(W = 1) = \mathbb{P}(W = -1) = \tfrac12$. Put $Y = WX$. By symmetry of $X$, $\mathbb{P}(Y \le y) = \tfrac12\Phi(y) + \tfrac12\mathbb{P}(-X \le y) = \Phi(y)$, so $Y \sim \mathcal{N}(0, 1)$. Moreover $\operatorname{Cov}(X, Y) = \mathbb{E}[W]\,\mathbb{E}[X^2] = 0$. But $|Y| = |X|$, so $X$ and $Y$ are dependent. The pair $(X, Y)$ is not bivariate Normal: $X + Y = (1 + W)X$ equals $0$ with probability $\tfrac12$, which is impossible for a non-degenerate Normal variable. The word <em>jointly</em> in Theorem 11.4 cannot be dropped.
             </div>
 
             <h4 style="color:#2c3e50;">When the converse does hold</h4>
             <div class="theorem">
-                <span class="th-title">Theorem 13.7 &mdash; Jointly Gaussian variables: uncorrelated $\iff$ independent</span>
+                <span class="th-title">Theorem 11.4 &mdash; Jointly Gaussian variables: uncorrelated $\iff$ independent</span>
                 If $(X, Y)$ is bivariate Normal with $\sigma_X, \sigma_Y > 0$ and $|\rho| &lt; 1$, then $X \perp\!\!\!\perp Y$ if and only if $\rho = 0$.
             </div>
             <div class="proof">
                 <span class="pf-title">Proof.</span>
-                ($\Rightarrow$) is Theorem 12.3. ($\Leftarrow$) The joint density, with $z_x = (x - \mu_X)/\sigma_X$ and $z_y = (y - \mu_Y)/\sigma_Y$, is
+                ($\Rightarrow$) is Theorem 10.3. ($\Leftarrow$) The joint density, with $z_x = (x - \mu_X)/\sigma_X$ and $z_y = (y - \mu_Y)/\sigma_Y$, is
                 $$f(x, y) = \frac{1}{2\pi\sigma_X\sigma_Y\sqrt{1 - \rho^2}}\exp\!\Big(-\frac{z_x^2 - 2\rho\, z_x z_y + z_y^2}{2(1 - \rho^2)}\Big).$$
                 For $\rho = 0$ the cross term disappears and $f(x, y) = \dfrac{e^{-z_x^2/2}}{\sqrt{2\pi}\,\sigma_X}\cdot\dfrac{e^{-z_y^2/2}}{\sqrt{2\pi}\,\sigma_Y} = f_X(x)\,f_Y(y)$, which is independence. (For a Gaussian vector of any dimension, the characteristic function $\exp(i\mathbf{t}^\top\boldsymbol\mu - \tfrac12\mathbf{t}^\top\Sigma\mathbf{t})$ factorizes exactly when $\Sigma$ is diagonal.) $\blacksquare$
             </div>
-            <div class="theorem">
-                <span class="th-title">Proposition 13.8 &mdash; Binary variables: uncorrelated $\iff$ independent</span>
-                If $X$ and $Y$ each take only two values, then $\operatorname{Cov}(X, Y) = 0$ implies $X \perp\!\!\!\perp Y$.
-            </div>
-            <div class="proof">
-                <span class="pf-title">Proof.</span>
-                By affine invariance we may assume values in $\{0, 1\}$. Let $p = \mathbb{P}(X = 1)$, $q = \mathbb{P}(Y = 1)$ and $p_{11} = \mathbb{P}(X = 1, Y = 1)$. Then $\operatorname{Cov}(X, Y) = \mathbb{E}[XY] - pq = p_{11} - pq$. If it is zero, $p_{11} = pq$, and the remaining cells follow from the margins: $p_{10} = p - p_{11} = p(1 - q)$, $p_{01} = q - p_{11} = (1 - p)q$, $p_{00} = 1 - p - q + pq = (1 - p)(1 - q)$. All four cells factorize, and the only events determined by a binary variable are $\emptyset$, $\{X = 0\}$, $\{X = 1\}$, $\Omega$, so Definition 12.1 holds. $\blacksquare$
-            </div>
-            <p>
-                For a $2 \times 2$ contingency table (Homework 7) the Pearson correlation of the two indicators is the $\varphi$ coefficient, and $\varphi^2 = \chi^2/n$: a zero correlation is the same thing as a zero $\chi^2$ statistic, i.e. exact independence in the sample. With three or more categories, or with continuous variables, this equivalence breaks down, as Example 13.1 shows with only three values.
-            </p>
         </section>
 
-        <!-- 14. LAB D -->
-        <section class="panel" id="s14">
-            <h2>14. Laboratory D: Uncorrelated versus Independent</h2>
-            <p>
-                Each model below has a known population covariance and a known dependence status. The laboratory computes, on one sample, the Pearson coefficient with its $t$-test, Spearman's rank correlation, the correlation of the squares $X^2, Y^2$ (Corollary 12.4 with $f(t) = g(t) = t^2$), the distance correlation of Sz&eacute;kely, Rizzo and Bakirov (2007), which is zero in the population <em>if and only if</em> $X \perp\!\!\!\perp Y$, tested by permutation, and a $\chi^2$ test of independence on a quantile-binned contingency table (Homework 7). A Monte Carlo study then shows how $\sqrt{n}\,r$ is distributed across repeated samples.
-            </p>
-            <div class="controls-grid">
-                <div class="control-group">
-                    <label for="ind-model">Model:</label>
-                    <select id="ind-model">
-                        <option value="indep_norm" selected>Independent: X, Y ~ N(0, 1)</option>
-                        <option value="indep_skew">Independent: X ~ Exp(1), Y ~ Uniform(0, 1)</option>
-                        <option value="gauss">Jointly Normal with correlation ρ</option>
-                        <option value="parab">Parabola: Y = X² + σε, X ~ N(0, 1)</option>
-                        <option value="circle">Circle: (cos Θ, sin Θ) + σ·noise</option>
-                        <option value="signflip">Sign flip: Y = W·X + σε (Example 13.4)</option>
-                        <option value="hetero">Heteroscedastic: Y = X·ε + σ·η (Example 13.5)</option>
-                        <option value="discrete">Discrete: X uniform on {−1, 0, 1}, Y = X² + σε</option>
-                    </select>
-                </div>
-                <div class="control-group" id="ind-param-group">
-                    <label for="ind-param"><span id="ind-param-label">Noise σ</span>: <span id="ind-param-val" class="val-tag">0.00</span></label>
-                    <input type="range" id="ind-param" min="0" max="1" step="0.01" value="0">
-                </div>
-                <div class="control-group">
-                    <label for="ind-n">Sample size n: <span id="ind-n-val" class="val-tag">300</span></label>
-                    <input type="range" id="ind-n" min="20" max="2000" step="10" value="300">
-                </div>
-            </div>
-            <div class="btn-row"><button id="ind-run" class="btn-primary">Draw a new sample and rerun the Monte Carlo study</button></div>
-
-            <div class="verdict-grid" id="ind-truth"></div>
-            <div class="table-scroll-container"><div id="ind-tests"></div></div>
-
-            <div class="layout-grid">
-                <div>
-                    <h4 class="plot-title">Sample with conditional means and spreads of Y given X</h4>
-                    <p class="plot-caption">Grey: data. Blue: least-squares line of Y on X. Dark markers: mean of Y within each X bin; bars: ±1 standard deviation within the bin. Uncorrelated models have a flat line even when the conditional mean or spread varies.</p>
-                    <canvas id="ind-scatter" class="plot" width="520" height="400" data-ratio="0.76"></canvas>
-                </div>
-                <div>
-                    <h4 class="plot-title">Monte Carlo distribution of √n·r (1,000 samples)</h4>
-                    <p class="plot-caption">Bars: simulated √n·r. Blue: asymptotic law N(√n·ρ, v) for this model. Red dashed: N(0, 1), the law assumed by the standard test of ρ = 0, valid under independence.</p>
-                    <canvas id="ind-hist" class="plot" width="520" height="400" data-ratio="0.76"></canvas>
-                </div>
-            </div>
-            <div class="metrics-grid" id="ind-mc"></div>
-            <div id="ind-interp" class="interp info-callout"></div>
-            <div class="stat-callout">
-                <h4 style="color:#1e8449;">The asymptotic variance $v$</h4>
-                When $\rho = 0$, the argument at the end of Section 12 gives $\sqrt{n}\,r \xrightarrow{d} \mathcal{N}(0, v)$ with $v = \mathbb{E}[\tilde X^2\tilde Y^2]/(\sigma_X^2\sigma_Y^2)$, where $\tilde X = X - \mu_X$, $\tilde Y = Y - \mu_Y$. Independence forces $v = 1$; dependence does not. For the models above (derivations by direct moment computation, with $\mathbb{E}[X^4] = 3$ and $\mathbb{E}[X^6] = 15$ for a standard Normal):
-                <div class="table-scroll-container">
-                    <table class="data-table">
-                        <thead><tr><th>Model</th><th>$\rho$</th><th>Independent?</th><th>$v$</th><th>$v$ at the default $\sigma$</th></tr></thead>
-                        <tbody>
-                            <tr><td class="left">Independent models</td><td class="num">0</td><td>yes</td><td class="num">$1$</td><td class="num">1</td></tr>
-                            <tr><td class="left">Jointly Normal</td><td class="num">$\rho$</td><td>iff $\rho = 0$</td><td class="num">$(1 - \rho^2)^2$ (for $\sqrt{n}(r - \rho)$)</td><td class="num">0.8281 ($\rho = 0.3$)</td></tr>
-                            <tr><td class="left">Parabola $Y = X^2 + \sigma\varepsilon$</td><td class="num">0</td><td>no</td><td class="num">$\dfrac{10 + \sigma^2}{2 + \sigma^2}$</td><td class="num">4.83 ($\sigma = 0.3$)</td></tr>
-                            <tr><td class="left">Circle with noise $\sigma$</td><td class="num">0</td><td>no</td><td class="num">$\dfrac{1/8 + \sigma^2 + \sigma^4}{(1/2 + \sigma^2)^2}$</td><td class="num">0.5050 ($\sigma = 0.05$)</td></tr>
-                            <tr><td class="left">Sign flip, heteroscedastic</td><td class="num">0</td><td>no</td><td class="num">$\dfrac{3 + \sigma^2}{1 + \sigma^2}$</td><td class="num">3 ($\sigma = 0$)</td></tr>
-                            <tr><td class="left">Discrete $Y = X^2 + \sigma\varepsilon$</td><td class="num">0</td><td>no</td><td class="num">$\dfrac{2/27 + 2\sigma^2/3}{(2/3)(2/9 + \sigma^2)}$</td><td class="num">0.5 ($\sigma = 0$)</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                Since $\mathbb{E}[\tilde X^2\tilde Y^2] = \sigma_X^2\sigma_Y^2 + \operatorname{Cov}(\tilde X^2, \tilde Y^2)$, $v \ne 1$ exactly when the squared deviations are correlated, which is what the fourth row of the test table measures. Consequently the nominal 5% test of $\rho = 0$ has asymptotic rejection rate $2\big(1 - \Phi(1.96/\sqrt{v})\big)$ even though $\rho = 0$ is <em>true</em>: about 26% for the sign-flip model ($v = 3$) and 0.6% for the noiseless circle ($v = 1/2$). The test is a valid test of <strong>independence</strong> (its null distribution is derived under independence), but not a valid test of <strong>uncorrelatedness</strong>: a rejection may be caused by non-linear dependence rather than by a non-zero $\rho$.
-            </div>
-        </section>
-
-        <!-- 15. PITFALLS -->
-        <section class="panel" id="s15">
-            <h2>15. Pitfalls of Correlation and Regression in Practice</h2>
-            <div class="two-col">
-                <div>
-                    <h4 style="color:#2c3e50;">Anscombe's quartet (1973)</h4>
-                    <p>Four datasets with identical $\bar x = 9$, $s_x^2 = 11$ and, to two or three decimals, identical $\bar y \approx 7.50$, $s_y^2 \approx 4.12$&ndash;$4.13$, $r \approx 0.816$&ndash;$0.817$ and fitted line $\hat y \approx 3.00 + 0.500x$, but entirely different structure: noisy linear, exact parabola, exact line with one outlier, and a single high-leverage point that alone creates the correlation. All four are presets in Laboratory B. Summary statistics never replace a plot and a residual analysis.</p>
-                    <h4 style="color:#2c3e50;">Outliers and leverage</h4>
-                    <p>The influence of point $i$ on the fit grows with its leverage $h_{ii} = \frac1n + \frac{(x_i - \bar x)^2}{S_{xx}}$. A point far from $\bar x$ can rotate the line (Anscombe IV). Rank-based coefficients (Spearman, Kendall) and robust regression are less sensitive.</p>
-                    <h4 style="color:#2c3e50;">Restriction of range</h4>
-                    <p>Selecting units on $X$ attenuates the correlation. For a bivariate Normal population, if selection reduces the standard deviation of $X$ by the factor $u = \sigma'_X/\sigma_X$ while leaving the regression of $Y$ on $X$ unchanged, the correlation becomes
-                    $\rho' = \dfrac{\rho\,u}{\sqrt{1 - \rho^2 + \rho^2u^2}}$; e.g. $\rho = 0.6$, $u = 0.5$ gives $\rho' \approx 0.35$. Analysing only critical-severity vulnerabilities, or only employees who already failed a phishing test, is a selection of this kind.</p>
-                </div>
-                <div>
-                    <h4 style="color:#2c3e50;">Common causes and spurious correlation</h4>
-                    <p>The number of IDS alerts and the number of confirmed incidents may be strongly correlated across days simply because both grow with traffic volume $Z$. The partial correlation removes the linear effect of $Z$:
-                    $r_{xy\cdot z} = \dfrac{r_{xy} - r_{xz}\,r_{yz}}{\sqrt{(1 - r_{xz}^2)(1 - r_{yz}^2)}}$. Two series that both trend in time are correlated even when unrelated; differencing or modelling the trend is required. Correlation is not causation (Homework 7, Pearl's hierarchy).</p>
-                    <h4 style="color:#2c3e50;">Aggregation</h4>
-                    <p>Correlations computed on group averages ("ecological correlations", Robinson 1950) are typically much larger than individual-level correlations, because averaging removes within-group noise; and pooling heterogeneous groups can reverse a relationship (Simpson's paradox, Homework 7).</p>
-                    <h4 style="color:#2c3e50;">Non-linearity and heteroscedasticity</h4>
-                    <p>$r \approx 0$ does not mean "no relationship" (Section 13). A curved residual plot calls for a transformation or a non-linear model; a funnel-shaped residual plot (Example 13.5) invalidates the standard errors of Section 9 and calls for weighted least squares or robust standard errors.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- 16. IMPLEMENTATION -->
-        <section class="panel" id="s16">
-            <h2>16. Implementation Architecture (Pure JavaScript)</h2>
+        <!-- 12. IMPLEMENTATION -->
+        <section class="panel" id="s12">
+            <h2>12. Implementation Architecture (Pure JavaScript)</h2>
             <p>All computations run in the browser without external numerical libraries.</p>
             <ul>
-                <li><strong>Random number generation:</strong> xoshiro128** generator seeded by SplitMix32, Box&ndash;Muller Normal variates, inverse-CDF Exponential variates.</li>
-                <li><strong>Special functions:</strong> Lanczos $\log\Gamma$, regularized incomplete gamma (series and Lentz continued fraction) for the Normal CDF and $\chi^2$ tail probabilities, regularized incomplete beta $I_x(a, b)$ by the modified Lentz continued fraction for Student-$t$ probabilities, $p_{\text{two-sided}} = I_{\nu/(\nu + t^2)}(\nu/2, 1/2)$, and $t$ quantiles by inversion.</li>
-                <li><strong>Regression engine:</strong> two-pass centred sums, closed-form least squares for both lines, verification of $b_{yx}b_{xy} = r^2$ and of $r = \operatorname{sgn}(b_{yx})\sqrt{b_{yx}b_{xy}}$ with the relative discrepancy reported, explicit handling of $n &lt; 3$, $S_{xx} = 0$, $S_{yy} = 0$ and $|r| = 1$.</li>
+                <li><strong>Random number generation:</strong> xoshiro128** generator seeded by SplitMix32, Box&ndash;Muller Normal variates and inverse-CDF Exponential variates, used by Laboratory A and by the sample generator of Laboratory B.</li>
+                <li><strong>Regression engine:</strong> two-pass centred sums, closed-form least squares for both lines, the raw-sum normal equations solved independently by Cramer's rule as a cross-check, verification of $b_{yx}b_{xy} = r^2$ and of $r = \operatorname{sgn}(b_{yx})\sqrt{b_{yx}b_{xy}}$ with the discrepancy reported, and explicit handling of the degenerate cases $S_{xx} = 0$, $S_{yy} = 0$ and $|r| = 1$.</li>
                 <li><strong>Data input:</strong> tolerant parser for comma, semicolon, tab and space separators, decimal commas, header lines and blank lines, with a report of rejected lines; FileReader for local CSV files; pointer events for adding, dragging and deleting points.</li>
-                <li><strong>Dependence diagnostics:</strong> average ranks for ties (Spearman), double-centred distance matrices with a 199-permutation test (distance correlation, $O(n^2)$ per permutation, sample capped at 400 points), equal-frequency binning for the $\chi^2$ test.</li>
+                <li><strong>Graphics:</strong> HiDPI canvas plots with automatic ranges and ticks, redrawn on every change and on window resize.</li>
             </ul>
             <div class="code-box"><span class="c">// Two-pass least squares for both regression lines and the geometric-mean check</span>
 <span class="k">function</span> <span class="f">fitBoth</span>(x, y) {
@@ -1124,19 +804,6 @@
     <span class="k">const</span> r = Sxy / Math.sqrt(Sxx * Syy);
     <span class="k">const</span> gm = Math.sign(byx) * Math.sqrt(byx * bxy); <span class="c">// signed geometric mean</span>
     <span class="k">return</span> { ayx, byx, axy, bxy, r, gm, discrepancy: Math.abs(r - gm) };
-}
-
-<span class="c">// Two-sided Student-t p-value through the regularized incomplete beta function</span>
-<span class="k">function</span> <span class="f">tPValue</span>(t, df) { <span class="k">return</span> <span class="f">betaInc</span>(df / (df + t * t), df / 2, 0.5); }
-
-<span class="c">// Distance correlation permutation statistic: only the pairing of B changes</span>
-<span class="k">function</span> <span class="f">dcovPerm</span>(A, B, perm, n) {
-    <span class="k">let</span> s = 0;
-    <span class="k">for</span> (<span class="k">let</span> i = 0; i &lt; n; i++) {
-        <span class="k">const</span> rowA = i * n, rowB = perm[i] * n;
-        <span class="k">for</span> (<span class="k">let</span> j = 0; j &lt; n; j++) s += A[rowA + j] * B[rowB + perm[j]];
-    }
-    <span class="k">return</span> s / (n * n);
 }</div>
         </section>
 
@@ -1146,16 +813,12 @@
             <ol style="font-size:0.92rem;">
                 <li>F. Galton, "Regression towards mediocrity in hereditary stature", <em>Journal of the Anthropological Institute</em> 15, 246&ndash;263, 1886.</li>
                 <li>K. Pearson, "Mathematical contributions to the theory of evolution. III. Regression, heredity, and panmixia", <em>Philosophical Transactions of the Royal Society A</em> 187, 253&ndash;318, 1896.</li>
-                <li>R. A. Fisher, "On the 'probable error' of a coefficient of correlation deduced from a small sample", <em>Metron</em> 1, 3&ndash;32, 1921.</li>
                 <li>J. L. Rodgers, W. A. Nicewander, "Thirteen ways to look at the correlation coefficient", <em>The American Statistician</em> 42(1), 59&ndash;66, 1988.</li>
                 <li>F. J. Anscombe, "Graphs in statistical analysis", <em>The American Statistician</em> 27(1), 17&ndash;21, 1973.</li>
-                <li>I. Olkin, J. W. Pratt, "Unbiased estimation of certain correlation coefficients", <em>Annals of Mathematical Statistics</em> 29(1), 201&ndash;211, 1958.</li>
-                <li>G. J. Sz&eacute;kely, M. L. Rizzo, N. K. Bakirov, "Measuring and testing dependence by correlation of distances", <em>Annals of Statistics</em> 35(6), 2769&ndash;2794, 2007.</li>
                 <li>G. Casella, R. L. Berger, <em>Statistical Inference</em>, 2nd ed., Duxbury, 2002. Chapters 4 and 11.</li>
                 <li>M. H. Kutner, C. J. Nachtsheim, J. Neter, W. Li, <em>Applied Linear Statistical Models</em>, 5th ed., McGraw-Hill, 2005. Chapters 1&ndash;4.</li>
                 <li>P. Billingsley, <em>Probability and Measure</em>, 3rd ed., Wiley, 1995. Sections 18 and 21 (product measures, independence and expectation).</li>
                 <li>J. Cohen, <em>Statistical Power Analysis for the Behavioral Sciences</em>, 2nd ed., Lawrence Erlbaum, 1988.</li>
-                <li>W. S. Robinson, "Ecological correlations and the behavior of individuals", <em>American Sociological Review</em> 15(3), 351&ndash;357, 1950.</li>
             </ol>
         </section>
     </main>
@@ -1164,6 +827,6 @@
         <p>Dario Pietrosanto (2055042) — Academic Cryptography &amp; Applied Statistics Repository &copy; 2026</p>
     </footer>
 
-    <script src="script.js?v=1"></script>
+    <script src="script.js?v=2"></script>
 </body>
 </html>
